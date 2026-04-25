@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<title>我的淘宝</title>
+	<link rel="stylesheet" href="css/style.css">
+	<style>
+		/* 我的淘宝页面样式 */
+		.mytaobao-container {
+			width: 1200px;
+			margin: 0 auto;
+			padding: 20px 0;
+		}
+		
+		.mytaobao-header {
+			background: #f5f5f5;
+			padding: 15px;
+			border-radius: 4px;
+			margin-bottom: 20px;
+		}
+		
+		.mytaobao-header h1 {
+			font-size: 24px;
+			color: #333;
+			margin: 0;
+		}
+		
+		.mytaobao-nav {
+			background: #fff;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			margin-bottom: 20px;
+		}
+		
+		.mytaobao-nav ul {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: flex;
+		}
+		
+		.mytaobao-nav li {
+			flex: 1;
+			text-align: center;
+		}
+		
+		.mytaobao-nav a {
+			display: block;
+			padding: 15px;
+			color: #333;
+			text-decoration: none;
+			border-bottom: 3px solid transparent;
+			transition: all 0.3s;
+		}
+		
+		.mytaobao-nav a:hover {
+			color: #ff4400;
+			border-bottom-color: #ff4400;
+		}
+		
+		.mytaobao-content {
+			background: #fff;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			padding: 20px;
+		}
+		
+		.section-title {
+			font-size: 18px;
+			color: #333;
+			margin: 0 0 20px 0;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #e0e0e0;
+		}
+		
+		.product-list {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 20px;
+		}
+		
+		.product-item {
+			width: 200px;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			overflow: hidden;
+			transition: all 0.3s;
+		}
+		
+		.product-item:hover {
+			box-shadow: 0 0 10px rgba(0,0,0,0.1);
+			transform: translateY(-2px);
+		}
+		
+		.product-image {
+			width: 100%;
+			height: 200px;
+			object-fit: cover;
+		}
+		
+		.product-info {
+			padding: 10px;
+		}
+		
+		.product-title {
+			font-size: 14px;
+			color: #333;
+			margin: 0 0 5px 0;
+			line-height: 1.4;
+		}
+		
+		.product-price {
+			font-size: 16px;
+			color: #ff4400;
+			font-weight: bold;
+			margin: 0;
+		}
+		
+		.empty-state {
+			text-align: center;
+			padding: 60px 0;
+			color: #999;
+		}
+	</style>
+</head>
+<body>
+	<!-- 顶层导航区 -->
+	<nav class="top">
+		<div class="top-container">
+			<ul class="nav-left">
+				<li>
+					<select>
+						<option>-请选择-</option>
+						<option>全球</option>
+						<option selected>中国大陆</option>
+						<option>香港</option>
+						<option>台湾</option>
+						<option>澳门</option>
+						<option>韩国</option>
+						<option>马来西亚</option>
+						<option>澳大利亚</option>
+						<option>新加坡</option>
+						<option>新西兰</option>
+						<option>加拿大</option>
+						<option>美国</option>
+						<option>日本</option>
+					</select>
+				</li>
+				<li><a href="javascript:;" class="login">亲，请登录</a></li>
+				<li><a href="javascript:;">免费注册</a></li>
+				<li><a href="javascript:;">手机逛淘宝</a></li>
+			</ul>
+			<ul class="nav-right">
+				<li class="show-list">
+					<a href="mytaobao.html">我的淘宝<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="mytaobao.html#bought">已买到的宝贝</a></li>
+						<li><a href="mytaobao.html#footprint">我的足迹</a></li>
+					</ul>
+				</li>
+				<li><a href="javascript:;"><i class="car fa fa-shopping-cart"></i>购物车(0)<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="mytaobao.html#favorites">收藏的宝贝</a></li>
+						<li><a href="javascript:;">收藏的店铺</a></li>
+					</ul>
+				</li>
+				<li><a href="javascript:;"><i class="null"></i>商品分类<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="javascript:;">卖家中心<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="https://openshop.taobao.com/index.htm">免费开店</a></li>
+						<li><a href="javascript:;">已卖出的宝贝</a></li>
+						<li><a href="javascript:;">出售中的宝贝</a></li>
+						<li><a href="https://fuwu.taobao.com/">卖家服务市场</a></li>
+						<li><a href="https://daxue.taobao.com/">卖家培训中心</a></li>
+						<li><a href="https://healthcenter.taobao.com/home/health_home.htm">体检中心</a></li>
+						<li><a href="javascript:;">问商友</a></li>
+					</ul>
+				</li>
+				<li class="show-list">
+					<a href="javascript:;">联系客服<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list right">
+						<li><a href="https://consumerservice.taobao.com/online-help">消费者客服</a></li>
+						<li><a href="https://helpcenter.taobao.com/index">卖家客服</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</nav>
+	
+	<!-- banner区 -->
+	<header>
+		<div class="header-container">
+			<div class="logo">
+				<a href="index.html"><img src="img/logo.png"></a>
+			</div>
+			<div id="header-search" class="search">
+				<form action="https://s.taobao.com/search" class="search-form">
+					<input type="text" name="q" autocomplete="off" placeholder="大码遮肚减龄 两件套" class="input">
+					<input type="submit" value="搜 索" class="search-btn">
+				</form>
+			     <ul class="search-layer">
+			        <li class="search-layer-item">两件套洋气俏皮夏</li>
+			        <li class="search-layer-item">鞋子男夏季运动鞋</li>
+			        <li class="search-layer-item">很仙的两件套 显瘦</li>
+			        <li class="search-layer-item">女鞋夏高跟</li>
+			        <li class="search-layer-item">颜九的店 平价</li>
+			        <li class="search-layer-item">不一样的情侣装裙子</li>
+			        <li class="search-layer-item">我凭感觉活着t恤</li>
+			        <li class="search-layer-item">携手一生手印画</li>
+			        <li class="search-layer-item">妈妈款连衣裙 洋气夏</li>
+			        <li class="search-layer-item">真空被子压缩收纳袋</li>
+			     </ul>
+			 </div>
+		</div>
+	</header>
+	
+	<!-- 中心部分 -->
+	<section class="main">
+		<!-- 导航栏 -->
+		<nav class="nav">
+			<div class="nav-container">
+				<ul class="nav-big">
+					<li><a href="https://www.tmall.com/" target="_blank">天猫</a></li>
+					<li><a href="https://ju.taobao.com/" target="_blank">聚划算</a></li>
+					<li><a href="https://chaoshi.tmall.com/" target="_blank">天猫超市</a></li>
+				</ul>
+				<ul class="nav-small">
+					<li>丨</li>
+					<li><a href="https://qiang.taobao.com/" target="_blank">淘抢购</a></li>
+					<li><a href="https://3c.tmall.com/" target="_blank">电器城</a></li>
+					<li><a href="https://sf.taobao.com/" target="_blank">司法拍卖</a></li>
+					<li><a href="https://good.tmall.com/" target="_blank">淘宝心选</a></li>
+					<li><a href="https://www.taobao.com/markets/xt/znfp" target="_blank">兴农扶贫</a></li>
+					<li>丨</li>
+					<li><a href="https://www.fliggy.com/" target="_blank">飞猪旅行</a></li>
+					<li><a href="https://zhineng.tmall.com/" target="_blank">智能生活</a></li>
+					<li><a href="https://suning.tmall.com/" target="_blank">苏宁易购</a></li>
+				</ul>
+			</div>
+		</nav>
+		
+		<!-- 我的淘宝内容 -->
+		<div class="mytaobao-container">
+			<div class="mytaobao-header">
+				<h1>我的淘宝</h1>
+			</div>
+			
+			<div class="mytaobao-nav">
+				<ul>
+					<li><a href="#bought">已买到的宝贝</a></li>
+					<li><a href="#footprint">我的足迹</a></li>
+					<li><a href="#favorites">我的喜欢</a></li>
+				</ul>
+			</div>
+			
+			<div class="mytaobao-content">
+				<!-- 已买到的宝贝 -->
+				<div id="bought" class="section">
+					<h2 class="section-title">已买到的宝贝</h2>
+					<div class="product-list">
+						<div class="product-item">
+							<a href="product.html?id=1">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20smartphone%20product%20photo&image_size=square" alt="智能手机" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">智能手机 全网通 6GB+128GB</h3>
+									<p class="product-price">¥1999.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=2">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=wireless%20headphones%20product%20photo&image_size=square" alt="无线耳机" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">无线蓝牙耳机 主动降噪</h3>
+									<p class="product-price">¥499.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=3">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=smart%20watch%20product%20photo&image_size=square" alt="智能手表" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">智能手表 运动监测</h3>
+									<p class="product-price">¥799.00</p>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+				
+				<!-- 我的足迹 -->
+				<div id="footprint" class="section" style="margin-top: 40px;">
+					<h2 class="section-title">我的足迹</h2>
+					<div class="product-list">
+						<div class="product-item">
+							<a href="product.html?id=4">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=laptop%20computer%20product%20photo&image_size=square" alt="笔记本电脑" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">笔记本电脑 轻薄本 14英寸</h3>
+									<p class="product-price">¥3999.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=5">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=bluetooth%20speaker%20product%20photo&image_size=square" alt="蓝牙音箱" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">蓝牙音箱 便携防水</h3>
+									<p class="product-price">¥299.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=6">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20tracker%20product%20photo&image_size=square" alt=" fitness tracker" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">智能手环 心率监测</h3>
+									<p class="product-price">¥199.00</p>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+				
+				<!-- 我的喜欢 -->
+				<div id="favorites" class="section" style="margin-top: 40px;">
+					<h2 class="section-title">我的喜欢</h2>
+					<div class="product-list">
+						<div class="product-item">
+							<a href="product.html?id=7">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mechanical%20keyboard%20product%20photo&image_size=square" alt="机械键盘" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">机械键盘 青轴 背光</h3>
+									<p class="product-price">¥399.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=8">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=gaming%20mouse%20product%20photo&image_size=square" alt="游戏鼠标" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">游戏鼠标 可编程  RGB</h3>
+									<p class="product-price">¥299.00</p>
+								</div>
+							</a>
+						</div>
+						<div class="product-item">
+							<a href="product.html?id=9">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=water%20bottle%20product%20photo&image_size=square" alt="保温杯" class="product-image">
+								<div class="product-info">
+									<h3 class="product-title">保温杯 304不锈钢</h3>
+									<p class="product-price">¥99.00</p>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	
+	<!-- 引入JavaScript -->
+	<script src="js/script.js"></script>
+</body>
+</html>
