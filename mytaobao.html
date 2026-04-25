@@ -5,45 +5,44 @@
 	<title>我的淘宝</title>
 	<link rel="stylesheet" href="css/style.css">
 	<style>
-		/* 我的淘宝页面样式 */
 		.mytaobao-container {
 			width: 1200px;
 			margin: 0 auto;
 			padding: 20px 0;
 		}
-		
+
 		.mytaobao-header {
 			background: #f5f5f5;
 			padding: 15px;
 			border-radius: 4px;
 			margin-bottom: 20px;
 		}
-		
+
 		.mytaobao-header h1 {
 			font-size: 24px;
 			color: #333;
 			margin: 0;
 		}
-		
+
 		.mytaobao-nav {
 			background: #fff;
 			border: 1px solid #e0e0e0;
 			border-radius: 4px;
 			margin-bottom: 20px;
 		}
-		
+
 		.mytaobao-nav ul {
 			list-style: none;
 			padding: 0;
 			margin: 0;
 			display: flex;
 		}
-		
+
 		.mytaobao-nav li {
 			flex: 1;
 			text-align: center;
 		}
-		
+
 		.mytaobao-nav a {
 			display: block;
 			padding: 15px;
@@ -51,20 +50,30 @@
 			text-decoration: none;
 			border-bottom: 3px solid transparent;
 			transition: all 0.3s;
+			cursor: pointer;
 		}
-		
-		.mytaobao-nav a:hover {
+
+		.mytaobao-nav a:hover,
+		.mytaobao-nav a.active {
 			color: #ff4400;
 			border-bottom-color: #ff4400;
 		}
-		
+
 		.mytaobao-content {
 			background: #fff;
 			border: 1px solid #e0e0e0;
 			border-radius: 4px;
 			padding: 20px;
 		}
-		
+
+		.section {
+			display: none;
+		}
+
+		.section.active {
+			display: block;
+		}
+
 		.section-title {
 			font-size: 18px;
 			color: #333;
@@ -72,13 +81,13 @@
 			padding-bottom: 10px;
 			border-bottom: 1px solid #e0e0e0;
 		}
-		
+
 		.product-list {
 			display: flex;
 			flex-wrap: wrap;
 			gap: 20px;
 		}
-		
+
 		.product-item {
 			width: 200px;
 			border: 1px solid #e0e0e0;
@@ -86,36 +95,36 @@
 			overflow: hidden;
 			transition: all 0.3s;
 		}
-		
+
 		.product-item:hover {
 			box-shadow: 0 0 10px rgba(0,0,0,0.1);
 			transform: translateY(-2px);
 		}
-		
+
 		.product-image {
 			width: 100%;
 			height: 200px;
 			object-fit: cover;
 		}
-		
+
 		.product-info {
 			padding: 10px;
 		}
-		
+
 		.product-title {
 			font-size: 14px;
 			color: #333;
 			margin: 0 0 5px 0;
 			line-height: 1.4;
 		}
-		
+
 		.product-price {
 			font-size: 16px;
 			color: #ff4400;
 			font-weight: bold;
 			margin: 0;
 		}
-		
+
 		.empty-state {
 			text-align: center;
 			padding: 60px 0;
@@ -124,7 +133,6 @@
 	</style>
 </head>
 <body>
-	<!-- 顶层导航区 -->
 	<nav class="top">
 		<div class="top-container">
 			<ul class="nav-left">
@@ -154,15 +162,15 @@
 				<li class="show-list">
 					<a href="mytaobao.html">我的淘宝<i class="icon fa fa-angle-down"></i></a>
 					<ul class="hide-list left">
-						<li><a href="mytaobao.html#bought">已买到的宝贝</a></li>
-						<li><a href="mytaobao.html#footprint">我的足迹</a></li>
+						<li><a href="mytaobao.html#bought" onclick="showSection('bought')">已买到的宝贝</a></li>
+						<li><a href="mytaobao.html#footprint" onclick="showSection('footprint')">我的足迹</a></li>
 					</ul>
 				</li>
 				<li><a href="javascript:;"><i class="car fa fa-shopping-cart"></i>购物车(0)<i class="null"></i></a></li>
 				<li class="show-list">
 					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
 					<ul class="hide-list left">
-						<li><a href="mytaobao.html#favorites">收藏的宝贝</a></li>
+						<li><a href="mytaobao.html#favorites" onclick="showSection('favorites')">收藏的宝贝</a></li>
 						<li><a href="javascript:;">收藏的店铺</a></li>
 					</ul>
 				</li>
@@ -189,8 +197,7 @@
 			</ul>
 		</div>
 	</nav>
-	
-	<!-- banner区 -->
+
 	<header>
 		<div class="header-container">
 			<div class="logo">
@@ -216,10 +223,8 @@
 			 </div>
 		</div>
 	</header>
-	
-	<!-- 中心部分 -->
+
 	<section class="main">
-		<!-- 导航栏 -->
 		<nav class="nav">
 			<div class="nav-container">
 				<ul class="nav-big">
@@ -241,24 +246,22 @@
 				</ul>
 			</div>
 		</nav>
-		
-		<!-- 我的淘宝内容 -->
+
 		<div class="mytaobao-container">
 			<div class="mytaobao-header">
 				<h1>我的淘宝</h1>
 			</div>
-			
+
 			<div class="mytaobao-nav">
 				<ul>
-					<li><a href="#bought">已买到的宝贝</a></li>
-					<li><a href="#footprint">我的足迹</a></li>
-					<li><a href="#favorites">我的喜欢</a></li>
+					<li><a id="nav-bought" onclick="showSection('bought')">已买到的宝贝</a></li>
+					<li><a id="nav-footprint" onclick="showSection('footprint')">我的足迹</a></li>
+					<li><a id="nav-favorites" onclick="showSection('favorites')">我的喜欢</a></li>
 				</ul>
 			</div>
-			
+
 			<div class="mytaobao-content">
-				<!-- 已买到的宝贝 -->
-				<div id="bought" class="section">
+				<div id="bought" class="section active">
 					<h2 class="section-title">已买到的宝贝</h2>
 					<div class="product-list">
 						<div class="product-item">
@@ -290,9 +293,8 @@
 						</div>
 					</div>
 				</div>
-				
-				<!-- 我的足迹 -->
-				<div id="footprint" class="section" style="margin-top: 40px;">
+
+				<div id="footprint" class="section">
 					<h2 class="section-title">我的足迹</h2>
 					<div class="product-list">
 						<div class="product-item">
@@ -315,7 +317,7 @@
 						</div>
 						<div class="product-item">
 							<a href="product.html?id=6">
-								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20tracker%20product%20photo&image_size=square" alt=" fitness tracker" class="product-image">
+								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20tracker%20product%20photo&image_size=square" alt="智能手环" class="product-image">
 								<div class="product-info">
 									<h3 class="product-title">智能手环 心率监测</h3>
 									<p class="product-price">¥199.00</p>
@@ -324,9 +326,8 @@
 						</div>
 					</div>
 				</div>
-				
-				<!-- 我的喜欢 -->
-				<div id="favorites" class="section" style="margin-top: 40px;">
+
+				<div id="favorites" class="section">
 					<h2 class="section-title">我的喜欢</h2>
 					<div class="product-list">
 						<div class="product-item">
@@ -342,7 +343,7 @@
 							<a href="product.html?id=8">
 								<img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=gaming%20mouse%20product%20photo&image_size=square" alt="游戏鼠标" class="product-image">
 								<div class="product-info">
-									<h3 class="product-title">游戏鼠标 可编程  RGB</h3>
+									<h3 class="product-title">游戏鼠标 可编程 RGB</h3>
 									<p class="product-price">¥299.00</p>
 								</div>
 							</a>
@@ -361,8 +362,30 @@
 			</div>
 		</div>
 	</section>
-	
-	<!-- 引入JavaScript -->
+
 	<script src="js/script.js"></script>
+	<script>
+		function showSection(sectionId) {
+			var sections = document.querySelectorAll('.section');
+			for (var i = 0; i < sections.length; i++) {
+				sections[i].classList.remove('active');
+			}
+
+			var navLinks = document.querySelectorAll('.mytaobao-nav a');
+			for (var j = 0; j < navLinks.length; j++) {
+				navLinks[j].classList.remove('active');
+			}
+
+			document.getElementById(sectionId).classList.add('active');
+			document.getElementById('nav-' + sectionId).classList.add('active');
+		}
+
+		window.onload = function() {
+			var hash = window.location.hash.substring(1);
+			if (hash) {
+				showSection(hash);
+			}
+		};
+	</script>
 </body>
 </html>
