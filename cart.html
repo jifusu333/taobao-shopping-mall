@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<title>购物车</title>
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<style>
+		.cart-container {
+			width: 1200px;
+			margin: 0 auto;
+			padding: 20px 0;
+			background: #fff;
+		}
+
+		.cart-header {
+			padding: 20px 0;
+			border-bottom: 2px solid #f01414;
+		}
+
+		.cart-header h1 {
+			font-size: 28px;
+			color: #333;
+			display: inline-block;
+		}
+
+		.cart-search {
+			float: right;
+			display: flex;
+			gap: 10px;
+		}
+
+		.cart-search input {
+			padding: 8px 15px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			width: 250px;
+		}
+
+		.cart-search button {
+			padding: 8px 20px;
+			background: #f01414;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+		}
+
+		.cart-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 20px;
+		}
+
+		.cart-table th {
+			background: #f5f5f5;
+			padding: 15px 10px;
+			text-align: left;
+			font-weight: normal;
+			color: #666;
+		}
+
+		.cart-table td {
+			padding: 15px 10px;
+			border-bottom: 1px solid #eee;
+			vertical-align: middle;
+		}
+
+		.cart-table .product-col {
+			width: 400px;
+		}
+
+		.cart-table .price-col {
+			width: 120px;
+			color: #f01414;
+			font-weight: bold;
+		}
+
+		.cart-table .num-col {
+			width: 150px;
+		}
+
+		.cart-table .total-col {
+			width: 120px;
+			color: #f01414;
+			font-weight: bold;
+		}
+
+		.cart-table .action-col {
+			width: 100px;
+		}
+
+		.cart-item {
+			background: #fff;
+		}
+
+		.cart-item:hover {
+			background: #fff8f5;
+		}
+
+		.cart-item input[type="checkbox"] {
+			width: 18px;
+			height: 18px;
+			cursor: pointer;
+		}
+
+		.cart-item .product-info {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.cart-item .product-img {
+			width: 80px;
+			height: 80px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			object-fit: cover;
+		}
+
+		.cart-item .product-name {
+			font-size: 14px;
+			color: #333;
+			line-height: 1.4;
+			max-width: 280px;
+		}
+
+		.quantity-control {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.quantity-control button {
+			width: 28px;
+			height: 28px;
+			border: 1px solid #ddd;
+			background: #fff;
+			cursor: pointer;
+			font-size: 16px;
+			border-radius: 4px;
+		}
+
+		.quantity-control button:hover {
+			background: #f5f5f5;
+		}
+
+		.quantity-control input {
+			width: 50px;
+			height: 28px;
+			text-align: center;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+		}
+
+		.delete-btn {
+			color: #666;
+			cursor: pointer;
+			font-size: 18px;
+		}
+
+		.delete-btn:hover {
+			color: #f01414;
+		}
+
+		.cart-footer {
+			margin-top: 20px;
+			padding: 20px;
+			background: #f5f5f5;
+			border-radius: 4px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.cart-footer .select-all {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.cart-footer .select-all input {
+			width: 18px;
+			height: 18px;
+			cursor: pointer;
+		}
+
+		.cart-footer .cart-summary {
+			display: flex;
+			align-items: center;
+			gap: 30px;
+		}
+
+		.cart-footer .summary-item {
+			text-align: right;
+		}
+
+		.cart-footer .summary-item span {
+			color: #666;
+		}
+
+		.cart-footer .summary-item .num {
+			color: #f01414;
+			font-weight: bold;
+			font-size: 18px;
+		}
+
+		.cart-footer .summary-item .price {
+			color: #f01414;
+			font-weight: bold;
+			font-size: 24px;
+		}
+
+		.checkout-btn {
+			padding: 12px 40px;
+			background: linear-gradient(to right, #ff5000, #ff0000);
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			font-size: 18px;
+			font-weight: bold;
+			cursor: pointer;
+		}
+
+		.checkout-btn:hover {
+			background: linear-gradient(to right, #ff6000, #ff1100);
+		}
+
+		.empty-cart {
+			text-align: center;
+			padding: 100px 0;
+		}
+
+		.empty-cart i {
+			font-size: 80px;
+			color: #ddd;
+		}
+
+		.empty-cart p {
+			margin: 20px 0;
+			color: #999;
+			font-size: 16px;
+		}
+
+		.empty-cart a {
+			color: #f01414;
+			text-decoration: none;
+		}
+
+		.empty-cart a:hover {
+			text-decoration: underline;
+		}
+
+		.login-tip {
+			text-align: center;
+			padding: 30px;
+			background: #fff5f5;
+			margin: 20px 0;
+			border-radius: 4px;
+		}
+
+		.login-tip a {
+			color: #f01414;
+			font-weight: bold;
+		}
+	</style>
+</head>
+<body>
+	<nav class="top">
+		<div class="top-container">
+			<ul class="nav-left">
+				<li>
+					<select>
+						<option>-请选择-</option>
+						<option>全球</option>
+						<option selected>中国大陆</option>
+						<option>香港</option>
+						<option>台湾</option>
+						<option>澳门</option>
+						<option>韩国</option>
+						<option>马来西亚</option>
+						<option>澳大利亚</option>
+						<option>新加坡</option>
+						<option>新西兰</option>
+						<option>加拿大</option>
+						<option>美国</option>
+						<option>日本</option>
+					</select>
+				</li>
+				<li><a href="javascript:;" class="login" id="nav-login">亲，请登录</a></li>
+				<li><a href="javascript:;" id="nav-register">免费注册</a></li>
+				<li><a href="javascript:;">手机逛淘宝</a></li>
+			</ul>
+			<ul class="nav-right">
+				<li class="show-list">
+					<a href="mytaobao.html">我的淘宝<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="mytaobao.html#bought">已买到的宝贝</a></li>
+						<li><a href="mytaobao.html#footprint">我的足迹</a></li>
+					</ul>
+				</li>
+				<li><a href="cart.html"><i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count">0</span>)<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="javascript:;">收藏的宝贝</a></li>
+						<li><a href="javascript:;">收藏的店铺</a></li>
+					</ul>
+				</li>
+				<li><a href="javascript:;"><i class="null"></i>商品分类<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="javascript:;">卖家中心<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="https://openshop.taobao.com/index.htm">免费开店</a></li>
+						<li><a href="javascript:;">已卖出的宝贝</a></li>
+						<li><a href="javascript:;">出售中的宝贝</a></li>
+						<li><a href="https://fuwu.taobao.com/">卖家服务市场</a></li>
+						<li><a href="https://daxue.taobao.com/">卖家培训中心</a></li>
+						<li><a href="https://healthcenter.taobao.com/home/health_home.htm">体检中心</a></li>
+						<li><a href="javascript:;">问商友</a></li>
+					</ul>
+				</li>
+				<li class="show-list">
+					<a href="javascript:;">联系客服<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list right">
+						<li><a href="https://consumerservice.taobao.com/online-help">消费者客服</a></li>
+						<li><a href="https://helpcenter.taobao.com/index">卖家客服</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</nav>
+
+	<header>
+		<div class="header-container">
+			<div class="logo">
+				<a href="index.html"><img src="img/logo.png"></a>
+			</div>
+			<div id="header-search" class="search">
+				<form action="https://s.taobao.com/search" class="search-form">
+					<input type="text" name="q" autocomplete="off" placeholder="大码遮肚减龄 两件套" class="input">
+					<input type="submit" value="搜 索" class="search-btn">
+				</form>
+			</div>
+		</div>
+	</header>
+
+	<section class="main" style="background: #f5f5f5;">
+		<div class="cart-container">
+			<div class="cart-header">
+				<h1>我的购物车</h1>
+				<div class="cart-search">
+					<input type="text" id="search-input" placeholder="搜索购物车商品...">
+					<button onclick="searchCart()"><i class="fa fa-search"></i> 搜索</button>
+				</div>
+			</div>
+
+			<div id="login-tip" class="login-tip" style="display: none;">
+				您还没有登录，登录后购物车的商品将保存到您账号中。<a href="javascript:;" onclick="showLoginModal()">立即登录</a>
+			</div>
+
+			<div id="cart-content">
+				<table class="cart-table">
+					<thead>
+						<tr>
+							<th><input type="checkbox" id="select-all" onchange="toggleSelectAll()"> 全选</th>
+							<th class="product-col">商品</th>
+							<th class="price-col">单价</th>
+							<th class="num-col">数量</th>
+							<th class="total-col">小计</th>
+							<th class="action-col">操作</th>
+						</tr>
+					</thead>
+					<tbody id="cart-items">
+					</tbody>
+				</table>
+			</div>
+
+			<div id="empty-cart" class="empty-cart" style="display: none;">
+				<i class="fa fa-shopping-cart"></i>
+				<p>购物车是空的</p>
+				<a href="index.html">去逛逛</a>
+			</div>
+
+			<div id="cart-footer" class="cart-footer">
+				<div class="select-all">
+					<input type="checkbox" id="select-all-bottom" onchange="toggleSelectAll()">
+					<span>全选</span>
+					<a href="javascript:;" onclick="deleteSelected()" style="margin-left: 20px; color: #666;">删除选中</a>
+				</div>
+				<div class="cart-summary">
+					<div class="summary-item">
+						<span>已选商品 <em class="num" id="selected-count">0</em> 件</span>
+					</div>
+					<div class="summary-item">
+						<span>合计（不含运费）：</span>
+						<em class="price">¥<span id="total-price">0.00</span></em>
+					</div>
+					<button class="checkout-btn" onclick="checkout()">结 算</button>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<div id="login-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+		<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 400px; background: #fff; border-radius: 8px; padding: 30px;">
+			<h2 style="margin: 0 0 20px 0; text-align: center;" id="modal-title">登录</h2>
+			<div id="login-form">
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 5px; color: #666;">用户名</label>
+					<input type="text" id="login-username" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+				</div>
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 5px; color: #666;">密码</label>
+					<input type="password" id="login-password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+				</div>
+				<button onclick="login()" style="width: 100%; padding: 12px; background: #f01414; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">登 录</button>
+				<p style="text-align: center; margin-top: 15px; color: #999;">
+					还没有账号？<a href="javascript:;" onclick="showRegister()" style="color: #f01414;">立即注册</a>
+				</p>
+			</div>
+			<div id="register-form" style="display: none;">
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 5px; color: #666;">用户名</label>
+					<input type="text" id="reg-username" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+				</div>
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 5px; color: #666;">密码</label>
+					<input type="password" id="reg-password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+				</div>
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 5px; color: #666;">确认密码</label>
+					<input type="password" id="reg-confirm" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+				</div>
+				<button onclick="register()" style="width: 100%; padding: 12px; background: #f01414; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">注 册</button>
+				<p style="text-align: center; margin-top: 15px; color: #999;">
+					已有账号？<a href="javascript:;" onclick="showLogin()" style="color: #f01414;">立即登录</a>
+				</p>
+			</div>
+			<a href="javascript:;" onclick="closeModal()" style="position: absolute; top: 10px; right: 15px; font-size: 24px; color: #999;">&times;</a>
+		</div>
+	</div>
+
+	<script>
+		let cart = JSON.parse(localStorage.getItem('cart')) || [];
+		let users = JSON.parse(localStorage.getItem('users')) || [];
+		let currentUser = localStorage.getItem('currentUser');
+
+		function init() {
+			updateCartCount();
+			renderCart();
+			updateUserUI();
+			checkLoginStatus();
+		}
+
+		function checkLoginStatus() {
+			const tip = document.getElementById('login-tip');
+			if (!currentUser) {
+				tip.style.display = 'block';
+			} else {
+				tip.style.display = 'none';
+			}
+		}
+
+		function updateUserUI() {
+			const loginLink = document.getElementById('nav-login');
+			const registerLink = document.getElementById('nav-register');
+			
+			if (currentUser) {
+				loginLink.text = currentUser;
+				loginLink.href = 'javascript:;';
+				registerLink.text = '退出';
+				registerLink.href = 'javascript:;';
+				registerLink.onclick = logout;
+			} else {
+				loginLink.text = '亲，请登录';
+				loginLink.href = 'javascript:;';
+				loginLink.onclick = showLoginModal;
+				registerLink.text = '免费注册';
+				registerLink.href = 'javascript:;';
+				registerLink.onclick = showRegisterModal;
+			}
+		}
+
+		function updateCartCount() {
+			const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+			document.getElementById('cart-count').textContent = count;
+			
+			const cartBtns = document.querySelectorAll('.nav-right .car').length ? 
+				document.querySelectorAll('[class*="car"]') : [];
+			const navCartLinks = document.querySelectorAll('a[href*="cart"]');
+			navCartLinks.forEach(link => {
+				const span = link.querySelector('span');
+				if (span) span.textContent = count;
+			});
+		}
+
+		function renderCart() {
+			const tbody = document.getElementById('cart-items');
+			const emptyCart = document.getElementById('empty-cart');
+			const cartContent = document.getElementById('cart-content');
+			const cartFooter = document.getElementById('cart-footer');
+
+			if (cart.length === 0) {
+				emptyCart.style.display = 'block';
+				cartContent.style.display = 'none';
+				cartFooter.style.display = 'none';
+				return;
+			}
+
+			emptyCart.style.display = 'none';
+			cartContent.style.display = 'block';
+			cartFooter.style.display = 'flex';
+
+			tbody.innerHTML = cart.map((item, index) => `
+				<tr class="cart-item" data-index="${index}">
+					<td><input type="checkbox" class="item-checkbox" onchange="updateSummary()"></td>
+					<td>
+						<div class="product-info">
+							<img src="${item.image}" alt="${item.name}" class="product-img">
+							<span class="product-name">${item.name}</span>
+						</div>
+					</td>
+					<td class="price-col">¥${item.price.toFixed(2)}</td>
+					<td>
+						<div class="quantity-control">
+							<button onclick="changeQuantity(${index}, -1)">-</button>
+							<input type="number" value="${item.quantity}" min="1" onchange="setQuantity(${index}, this.value)">
+							<button onclick="changeQuantity(${index}, 1)">+</button>
+						</div>
+					</td>
+					<td class="total-col">¥${(item.price * item.quantity).toFixed(2)}</td>
+					<td><span class="delete-btn" onclick="deleteItem(${index})"><i class="fa fa-trash"></i></span></td>
+				</tr>
+			`).join('');
+
+			updateSummary();
+		}
+
+		function changeQuantity(index, delta) {
+			const newQty = cart[index].quantity + delta;
+			if (newQty < 1) return;
+			cart[index].quantity = newQty;
+			localStorage.setItem('cart', JSON.stringify(cart));
+			renderCart();
+			updateCartCount();
+		}
+
+		function setQuantity(index, value) {
+			const qty = parseInt(value);
+			if (qty < 1) return;
+			cart[index].quantity = qty;
+			localStorage.setItem('cart', JSON.stringify(cart));
+			renderCart();
+			updateCartCount();
+		}
+
+		function deleteItem(index) {
+			if (confirm('确定要删除这件商品吗？')) {
+				cart.splice(index, 1);
+				localStorage.setItem('cart', JSON.stringify(cart));
+				renderCart();
+				updateCartCount();
+			}
+		}
+
+		function deleteSelected() {
+			const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+			if (checkboxes.length === 0) {
+				alert('请先选择要删除的商品');
+				return;
+			}
+			if (!confirm('确定要删除选中的商品吗？')) return;
+
+			const indices = Array.from(checkboxes).map(cb => 
+				parseInt(cb.closest('.cart-item').dataset.index)
+			).sort((a, b) => b - a);
+
+			indices.forEach(i => cart.splice(i, 1));
+			localStorage.setItem('cart', JSON.stringify(cart));
+			renderCart();
+			updateCartCount();
+		}
+
+		function toggleSelectAll() {
+			const selectAllTop = document.getElementById('select-all');
+			const selectAllBottom = document.getElementById('select-all-bottom');
+			const checkboxes = document.querySelectorAll('.item-checkbox');
+			const isChecked = selectAllTop.checked || selectAllBottom.checked;
+
+			checkboxes.forEach(cb => cb.checked = isChecked);
+			if (selectAllTop.checked !== isChecked) selectAllTop.checked = isChecked;
+			if (selectAllBottom.checked !== isChecked) selectAllBottom.checked = isChecked;
+
+			updateSummary();
+		}
+
+		function updateSummary() {
+			const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+			let selectedCount = 0;
+			let totalPrice = 0;
+
+			checkboxes.forEach(cb => {
+				const row = cb.closest('.cart-item');
+				const index = parseInt(row.dataset.index);
+				selectedCount += cart[index].quantity;
+				totalPrice += cart[index].price * cart[index].quantity;
+			});
+
+			document.getElementById('selected-count').textContent = selectedCount;
+			document.getElementById('total-price').textContent = totalPrice.toFixed(2);
+		}
+
+		function searchCart() {
+			const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+			const rows = document.querySelectorAll('.cart-item');
+
+			rows.forEach(row => {
+				const name = row.querySelector('.product-name').textContent.toLowerCase();
+				row.style.display = name.includes(keyword) ? '' : 'none';
+			});
+		}
+
+		document.getElementById('search-input').addEventListener('input', searchCart);
+
+		function checkout() {
+			const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+			if (checkboxes.length === 0) {
+				alert('请先选择要结算的商品');
+				return;
+			}
+
+			if (!currentUser) {
+				alert('请先登录后再结算');
+				showLoginModal();
+				return;
+			}
+
+			const total = document.getElementById('total-price').textContent;
+			if (confirm(`确认支付 ¥${total} 吗？`)) {
+				const indices = Array.from(checkboxes).map(cb => 
+					parseInt(cb.closest('.cart-item').dataset.index)
+				).sort((a, b) => b - a);
+
+				indices.forEach(i => cart.splice(i, 1));
+				localStorage.setItem('cart', JSON.stringify(cart));
+				alert('支付成功！');
+				renderCart();
+				updateCartCount();
+			}
+		}
+
+		function showLoginModal() {
+			document.getElementById('login-modal').style.display = 'block';
+			showLogin();
+		}
+
+		function showRegisterModal() {
+			document.getElementById('login-modal').style.display = 'block';
+			showRegister();
+		}
+
+		function closeModal() {
+			document.getElementById('login-modal').style.display = 'none';
+		}
+
+		function showLogin() {
+			document.getElementById('modal-title').textContent = '登录';
+			document.getElementById('login-form').style.display = 'block';
+			document.getElementById('register-form').style.display = 'none';
+		}
+
+		function showRegister() {
+			document.getElementById('modal-title').textContent = '注册';
+			document.getElementById('login-form').style.display = 'none';
+			document.getElementById('register-form').style.display = 'block';
+		}
+
+		function login() {
+			const username = document.getElementById('login-username').value.trim();
+			const password = document.getElementById('login-password').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			const user = users.find(u => u.username === username && u.password === password);
+			if (!user) {
+				alert('用户名或密码错误');
+				return;
+			}
+
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeModal();
+			updateUserUI();
+			checkLoginStatus();
+			alert(`欢迎回来，${username}！`);
+		}
+
+		function register() {
+			const username = document.getElementById('reg-username').value.trim();
+			const password = document.getElementById('reg-password').value;
+			const confirm = document.getElementById('reg-confirm').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			if (password !== confirm) {
+				alert('两次密码输入不一致');
+				return;
+			}
+
+			if (users.some(u => u.username === username)) {
+				alert('用户名已存在');
+				return;
+			}
+
+			users.push({ username, password });
+			localStorage.setItem('users', JSON.stringify(users));
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeModal();
+			updateUserUI();
+			checkLoginStatus();
+			alert(`注册成功，欢迎 ${username}！`);
+		}
+
+		function logout() {
+			if (confirm('确定要退出登录吗？')) {
+				currentUser = null;
+				localStorage.removeItem('currentUser');
+				updateUserUI();
+				checkLoginStatus();
+				alert('已退出登录');
+			}
+		}
+
+		window.onload = init;
+	</script>
+</body>
+</html>

@@ -154,8 +154,8 @@
 						<option>日本</option>
 					</select>
 				</li>
-				<li><a href="javascript:;" class="login">亲，请登录</a></li>
-				<li><a href="javascript:;">免费注册</a></li>
+				<li><a href="javascript:;" class="login" id="nav-login">亲，请登录</a></li>
+				<li><a href="javascript:;" id="nav-register">免费注册</a></li>
 				<li><a href="javascript:;">手机逛淘宝</a></li>
 			</ul>
 			<ul class="nav-right">
@@ -166,7 +166,7 @@
 						<li><a href="mytaobao.html#footprint" onclick="showSection('footprint')">我的足迹</a></li>
 					</ul>
 				</li>
-				<li><a href="javascript:;"><i class="car fa fa-shopping-cart"></i>购物车(0)<i class="null"></i></a></li>
+				<li><a href="cart.html"><i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count">0</span>)<i class="null"></i></a></li>
 				<li class="show-list">
 					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
 					<ul class="hide-list left">
@@ -364,6 +364,216 @@
 	</section>
 
 	<script src="js/script.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/js/font-awesome.min.js"></script>
+	<style>
+		.login-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.5);
+			z-index: 1000;
+		}
+		.login-modal-content {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			width: 400px;
+			background: #fff;
+			border-radius: 8px;
+			padding: 30px;
+		}
+		.login-modal-content h2 {
+			margin: 0 0 20px 0;
+			text-align: center;
+		}
+		.login-modal-content input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			box-sizing: border-box;
+			margin-bottom: 15px;
+		}
+		.login-modal-content button {
+			width: 100%;
+			padding: 12px;
+			background: #f01414;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 16px;
+		}
+		.login-modal-content button:hover {
+			background: #d01010;
+		}
+		.login-modal-content .close-btn {
+			position: absolute;
+			top: 10px;
+			right: 15px;
+			font-size: 24px;
+			color: #999;
+			cursor: pointer;
+		}
+		.login-modal-content .switch-link {
+			text-align: center;
+			margin-top: 15px;
+			color: #999;
+		}
+		.login-modal-content .switch-link a {
+			color: #f01414;
+		}
+		.login-modal .form-section {
+			display: none;
+		}
+		.login-modal .form-section.active {
+			display: block;
+		}
+	</style>
+
+	<div id="login-modal" class="login-modal">
+		<div class="login-modal-content">
+			<span class="close-btn" onclick="closeLoginModal()">&times;</span>
+			<h2 id="modal-title">登录</h2>
+			<div id="login-form-section" class="form-section active">
+				<input type="text" id="login-username" placeholder="用户名">
+				<input type="password" id="login-password" placeholder="密码">
+				<button onclick="handleLogin()">登 录</button>
+				<p class="switch-link">
+					还没有账号？<a href="javascript:;" onclick="showRegister()">立即注册</a>
+				</p>
+			</div>
+			<div id="register-form-section" class="form-section">
+				<input type="text" id="reg-username" placeholder="用户名">
+				<input type="password" id="reg-password" placeholder="密码">
+				<input type="password" id="reg-confirm" placeholder="确认密码">
+				<button onclick="handleRegister()">注 册</button>
+				<p class="switch-link">
+					已有账号？<a href="javascript:;" onclick="showLogin()">立即登录</a>
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		let users = JSON.parse(localStorage.getItem('users')) || [];
+		let currentUser = localStorage.getItem('currentUser');
+		let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+		function initMytaobao() {
+			updateUserUI();
+			updateCartCount();
+		}
+
+		function updateUserUI() {
+			const loginLink = document.getElementById('nav-login');
+			const registerLink = document.getElementById('nav-register');
+			
+			if (currentUser) {
+				loginLink.textContent = currentUser;
+				loginLink.onclick = handleLogout;
+				registerLink.textContent = '退出';
+				registerLink.onclick = handleLogout;
+			} else {
+				loginLink.textContent = '亲，请登录';
+				loginLink.onclick = showLoginModal;
+				registerLink.textContent = '免费注册';
+				registerLink.onclick = showLoginModal;
+			}
+		}
+
+		function updateCartCount() {
+			const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+			document.getElementById('cart-count').textContent = count;
+		}
+
+		function showLoginModal() {
+			document.getElementById('login-modal').style.display = 'block';
+			showLogin();
+		}
+
+		function closeLoginModal() {
+			document.getElementById('login-modal').style.display = 'none';
+		}
+
+		function showLogin() {
+			document.getElementById('modal-title').textContent = '登录';
+			document.getElementById('login-form-section').classList.add('active');
+			document.getElementById('register-form-section').classList.remove('active');
+		}
+
+		function showRegister() {
+			document.getElementById('modal-title').textContent = '注册';
+			document.getElementById('login-form-section').classList.remove('active');
+			document.getElementById('register-form-section').classList.add('active');
+		}
+
+		function handleLogin() {
+			const username = document.getElementById('login-username').value.trim();
+			const password = document.getElementById('login-password').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			const user = users.find(u => u.username === username && u.password === password);
+			if (!user) {
+				alert('用户名或密码错误');
+				return;
+			}
+
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeLoginModal();
+			updateUserUI();
+			alert('欢迎回来，' + username + '！');
+		}
+
+		function handleRegister() {
+			const username = document.getElementById('reg-username').value.trim();
+			const password = document.getElementById('reg-password').value;
+			const confirm = document.getElementById('reg-confirm').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			if (password !== confirm) {
+				alert('两次密码输入不一致');
+				return;
+			}
+
+			if (users.some(u => u.username === username)) {
+				alert('用户名已存在');
+				return;
+			}
+
+			users.push({ username, password });
+			localStorage.setItem('users', JSON.stringify(users));
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeLoginModal();
+			updateUserUI();
+			alert('注册成功，欢迎 ' + username + '！');
+		}
+
+		function handleLogout() {
+			if (confirm('确定要退出登录吗？')) {
+				currentUser = null;
+				localStorage.removeItem('currentUser');
+				updateUserUI();
+				alert('已退出登录');
+			}
+		}
+
+		window.onload = initMytaobao;
+	</script>
 	<script>
 		function showSection(sectionId) {
 			var sections = document.querySelectorAll('.section');
