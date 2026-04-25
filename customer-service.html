@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<title>联系客服</title>
+	<link rel="stylesheet" href="css/style.css">
+	<style>
+		body {
+			background: linear-gradient(-45deg, #667eea 0%, #764ba2 100%);
+			background-size: 400% 400%;
+			animation: Gradient 15s ease infinite;
+		}
+
+		@keyframes Gradient {
+			0% { background-position: 0% 50%; }
+			50% { background-position: 100% 50%; }
+			100% { background-position: 0% 50%; }
+		}
+
+		.cs-container {
+			width: 1200px;
+			margin: 0 auto;
+			padding: 40px 0;
+		}
+
+		.cs-header {
+			background: #fff;
+			padding: 30px;
+			border-radius: 12px;
+			margin-bottom: 20px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+		}
+
+		.cs-header h1 {
+			font-size: 28px;
+			color: #333;
+			margin: 0 0 20px 0;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.cs-header h1 i {
+			color: #f01414;
+		}
+
+		.mode-switch {
+			display: flex;
+			gap: 15px;
+			background: #f5f5f5;
+			padding: 5px;
+			border-radius: 25px;
+			width: fit-content;
+		}
+
+		.mode-btn {
+			padding: 10px 30px;
+			border: none;
+			border-radius: 20px;
+			background: transparent;
+			cursor: pointer;
+			font-size: 16px;
+			transition: all 0.3s;
+			color: #666;
+		}
+
+		.mode-btn.active {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: #fff;
+			box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+		}
+
+		.mode-btn:hover:not(.active) {
+			background: #e0e0e0;
+		}
+
+		.cs-content {
+			background: #fff;
+			border-radius: 12px;
+			padding: 30px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+		}
+
+		.mode-section {
+			display: none;
+		}
+
+		.mode-section.active {
+			display: block;
+		}
+
+		.mode-title {
+			font-size: 20px;
+			color: #333;
+			margin: 0 0 25px 0;
+			padding-bottom: 15px;
+			border-bottom: 2px solid #667eea;
+		}
+
+		.service-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 20px;
+			margin-bottom: 30px;
+		}
+
+		.service-card {
+			background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+			padding: 30px;
+			border-radius: 12px;
+			text-align: center;
+			cursor: pointer;
+			transition: all 0.3s;
+			border: 2px solid transparent;
+		}
+
+		.service-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+			border-color: #667eea;
+		}
+
+		.service-card i {
+			font-size: 50px;
+			color: #667eea;
+			margin-bottom: 15px;
+		}
+
+		.service-card h3 {
+			font-size: 18px;
+			color: #333;
+			margin: 0 0 10px 0;
+		}
+
+		.service-card p {
+			font-size: 14px;
+			color: #666;
+			margin: 0;
+		}
+
+		.customer-mode .service-card:nth-child(1) i { color: #f01414; }
+		.customer-mode .service-card:nth-child(2) i { color: #ff6b35; }
+		.customer-mode .service-card:nth-child(3) i { color: #4caf50; }
+
+		.seller-mode .service-card:nth-child(1) i { color: #f01414; }
+		.seller-mode .service-card:nth-child(2) i { color: #2196f3; }
+
+		.chat-window {
+			display: none;
+			background: #f8f9fa;
+			border-radius: 8px;
+			padding: 20px;
+			margin-top: 20px;
+		}
+
+		.chat-window.active {
+			display: block;
+		}
+
+		.chat-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 15px;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #ddd;
+		}
+
+		.chat-header h4 {
+			margin: 0;
+			font-size: 16px;
+			color: #333;
+		}
+
+		.close-chat {
+			background: none;
+			border: none;
+			font-size: 24px;
+			cursor: pointer;
+			color: #999;
+		}
+
+		.close-chat:hover {
+			color: #f01414;
+		}
+
+		.chat-messages {
+			height: 250px;
+			overflow-y: auto;
+			background: #fff;
+			border-radius: 8px;
+			padding: 15px;
+			margin-bottom: 15px;
+		}
+
+		.chat-message {
+			margin-bottom: 15px;
+			display: flex;
+		}
+
+		.chat-message.user {
+			justify-content: flex-end;
+		}
+
+		.chat-message .message-content {
+			max-width: 70%;
+			padding: 10px 15px;
+			border-radius: 10px;
+			font-size: 14px;
+		}
+
+		.chat-message.user .message-content {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: #fff;
+		}
+
+		.chat-message.service .message-content {
+			background: #e8f5e9;
+			color: #333;
+		}
+
+		.chat-input-area {
+			display: flex;
+			gap: 10px;
+		}
+
+		.chat-input {
+			flex: 1;
+			padding: 12px 15px;
+			border: 1px solid #ddd;
+			border-radius: 25px;
+			font-size: 14px;
+			outline: none;
+		}
+
+		.chat-input:focus {
+			border-color: #667eea;
+		}
+
+		.send-btn {
+			padding: 12px 25px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: #fff;
+			border: none;
+			border-radius: 25px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: all 0.3s;
+		}
+
+		.send-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+		}
+
+		.report-form {
+			display: none;
+			background: #fff;
+			padding: 25px;
+			border-radius: 8px;
+			margin-top: 20px;
+		}
+
+		.report-form.active {
+			display: block;
+		}
+
+		.report-form h4 {
+			margin: 0 0 20px 0;
+			font-size: 18px;
+			color: #333;
+		}
+
+		.report-form .form-group {
+			margin-bottom: 20px;
+		}
+
+		.report-form label {
+			display: block;
+			font-size: 14px;
+			color: #333;
+			margin-bottom: 8px;
+			font-weight: bold;
+		}
+
+		.report-form input,
+		.report-form textarea,
+		.report-form select {
+			width: 100%;
+			padding: 12px 15px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-size: 14px;
+			box-sizing: border-box;
+		}
+
+		.report-form input:focus,
+		.report-form textarea:focus,
+		.report-form select:focus {
+			outline: none;
+			border-color: #667eea;
+		}
+
+		.report-form button {
+			padding: 12px 30px;
+			background: linear-gradient(135deg, #f01414 0%, #ff6b35 100%);
+			color: #fff;
+			border: none;
+			border-radius: 25px;
+			cursor: pointer;
+			font-size: 16px;
+			transition: all 0.3s;
+		}
+
+		.report-form button:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 3px 10px rgba(240, 20, 20, 0.4);
+		}
+
+		.success-message {
+			display: none;
+			text-align: center;
+			padding: 40px;
+			background: #e8f5e9;
+			border-radius: 8px;
+			margin-top: 20px;
+		}
+
+		.success-message.active {
+			display: block;
+		}
+
+		.success-message i {
+			font-size: 60px;
+			color: #4caf50;
+			margin-bottom: 15px;
+		}
+
+		.success-message h3 {
+			margin: 0 0 10px 0;
+			color: #333;
+		}
+
+		.success-message p {
+			margin: 0;
+			color: #666;
+		}
+
+		.seller-list {
+			display: none;
+			background: #fff;
+			border-radius: 8px;
+			padding: 20px;
+			margin-top: 20px;
+		}
+
+		.seller-list.active {
+			display: block;
+		}
+
+		.seller-list h4 {
+			margin: 0 0 15px 0;
+			font-size: 16px;
+			color: #333;
+		}
+
+		.seller-item {
+			display: flex;
+			align-items: center;
+			padding: 15px;
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			margin-bottom: 10px;
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+
+		.seller-item:hover {
+			background: #f5f5f5;
+			border-color: #667eea;
+		}
+
+		.seller-item img {
+			width: 50px;
+			height: 50px;
+			border-radius: 50%;
+			margin-right: 15px;
+			object-fit: cover;
+		}
+
+		.seller-item-info {
+			flex: 1;
+		}
+
+		.seller-item-name {
+			font-size: 16px;
+			color: #333;
+			margin: 0 0 5px 0;
+		}
+
+		.seller-item-status {
+			font-size: 12px;
+			color: #4caf50;
+		}
+
+		.back-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px 20px;
+			background: #f5f5f5;
+			color: #666;
+			border: none;
+			border-radius: 20px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: all 0.3s;
+			margin-bottom: 20px;
+		}
+
+		.back-btn:hover {
+			background: #e0e0e0;
+			color: #333;
+		}
+
+		.nav {
+			background: linear-gradient(-45deg, #fff, #f0f0f0, #e0e0e0, #fff);
+			background-size: 400% 400%;
+			animation: Gradient 15s ease infinite;
+		}
+
+		.nav .nav-container {
+			background-image: linear-gradient(to right,#fff,#0f0,#7fff00,#7cfc00,#adff2f,#ffd700,#ff0);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.nav .nav-container a {
+			color: yellow;
+		}
+	</style>
+</head>
+<body>
+	<nav class="top">
+		<div class="top-container">
+			<ul class="nav-left">
+				<li>
+					<select>
+						<option>-请选择-</option>
+						<option>全球</option>
+						<option selected>中国大陆</option>
+						<option>香港</option>
+						<option>台湾</option>
+						<option>澳门</option>
+						<option>韩国</option>
+						<option>马来西亚</option>
+						<option>澳大利亚</option>
+						<option>新加坡</option>
+						<option>新西兰</option>
+						<option>加拿大</option>
+						<option>美国</option>
+						<option>日本</option>
+					</select>
+				</li>
+				<li><a href="javascript:;" class="login" id="nav-login">亲，请登录</a></li>
+				<li><a href="javascript:;" id="nav-register">免费注册</a></li>
+				<li><a href="javascript:;">手机逛淘宝</a></li>
+			</ul>
+			<ul class="nav-right">
+				<li class="show-list">
+					<a href="mytaobao.html">我的淘宝<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="mytaobao.html#bought">已买到的宝贝</a></li>
+						<li><a href="mytaobao.html#footprint">我的足迹</a></li>
+					</ul>
+				</li>
+				<li><a href="cart.html"><i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count">0</span>)<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="favorites.html#favorites">收藏的宝贝</a></li>
+						<li><a href="javascript:;">收藏的店铺</a></li>
+					</ul>
+				</li>
+				<li><a href="javascript:;"><i class="null"></i>商品分类<i class="null"></i></a></li>
+				<li class="show-list">
+					<a href="seller.html">卖家中心<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list left">
+						<li><a href="seller.html">免费开店</a></li>
+						<li><a href="seller.html" onclick="showSection('sold')">已卖出的宝贝</a></li>
+						<li><a href="seller.html" onclick="showSection('products')">出售中的宝贝</a></li>
+						<li><a href="https://fuwu.taobao.com/">卖家服务市场</a></li>
+						<li><a href="https://daxue.taobao.com/">卖家培训中心</a></li>
+						<li><a href="https://healthcenter.taobao.com/home/health_home.htm">体检中心</a></li>
+						<li><a href="javascript:;">问商友</a></li>
+					</ul>
+				</li>
+				<li class="show-list">
+					<a href="customer-service.html">联系客服<i class="icon fa fa-angle-down"></i></a>
+					<ul class="hide-list right">
+						<li><a href="customer-service.html">消费者客服</a></li>
+						<li><a href="customer-service.html">卖家客服</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</nav>
+
+	<header>
+		<div class="header-container">
+			<div class="logo">
+				<a href="index.html"><img src="img/logo.png"></a>
+			</div>
+			<div id="header-search" class="search">
+				<form action="https://s.taobao.com/search" class="search-form">
+					<input type="text" name="q" autocomplete="off" placeholder="大码遮肚减龄 两件套" class="input">
+					<input type="submit" value="搜 索" class="search-btn">
+				</form>
+			</div>
+		</div>
+	</header>
+
+	<section class="main">
+		<div class="cs-container">
+			<div class="cs-header">
+				<h1><i class="fa fa-headset"></i> 联系客服</h1>
+				<div class="mode-switch">
+					<button class="mode-btn active" id="customer-mode-btn" onclick="switchMode('customer')">
+						<i class="fa fa-user"></i> 顾客模式
+					</button>
+					<button class="mode-btn" id="seller-mode-btn" onclick="switchMode('seller')">
+						<i class="fa fa-store"></i> 商家模式
+					</button>
+				</div>
+			</div>
+
+			<div class="cs-content">
+				<div id="customer-section" class="mode-section customer-mode active">
+					<h2 class="mode-title"><i class="fa fa-user"></i> 顾客服务</h2>
+					<div class="service-grid">
+						<div class="service-card" onclick="openChat('taobao')">
+							<i class="fa fa-headset"></i>
+							<h3>联系淘宝客服</h3>
+							<p>平台官方客服，为您解决各类问题</p>
+						</div>
+						<div class="service-card" onclick="showSellerList()">
+							<i class="fa fa-store"></i>
+							<h3>联系商家客服</h3>
+							<p>与具体商家沟通，解决问题</p>
+						</div>
+						<div class="service-card" onclick="showReportForm()">
+							<i class="fa fa-flag"></i>
+							<h3>举报商家</h3>
+							<p>举报违规商家，维护权益</p>
+						</div>
+					</div>
+
+					<div id="customer-chat-window" class="chat-window">
+						<div class="chat-header">
+							<h4 id="chat-title"><i class="fa fa-headset"></i> 淘宝客服</h4>
+							<button class="close-chat" onclick="closeChat()">&times;</button>
+						</div>
+						<div id="chat-messages" class="chat-messages"></div>
+						<div class="chat-input-area">
+							<input type="text" id="chat-input" class="chat-input" placeholder="请输入您的问题..." onkeypress="handleChatKeypress(event)">
+							<button class="send-btn" onclick="sendMessage()"><i class="fa fa-paper-plane"></i> 发送</button>
+						</div>
+					</div>
+
+					<div id="seller-list" class="seller-list">
+						<button class="back-btn" onclick="hideSellerList()"><i class="fa fa-arrow-left"></i> 返回</button>
+						<h4><i class="fa fa-store"></i> 选择要联系的商家</h4>
+						<div id="seller-items"></div>
+					</div>
+
+					<div id="report-form" class="report-form">
+						<button class="back-btn" onclick="hideReportForm()"><i class="fa fa-arrow-left"></i> 返回</button>
+						<h4><i class="fa fa-flag"></i> 举报商家</h4>
+						<div class="form-group">
+							<label>商家名称</label>
+							<input type="text" id="report-shop-name" placeholder="请输入要举报的商家名称">
+						</div>
+						<div class="form-group">
+							<label>举报类型</label>
+							<select id="report-type">
+								<option value="">请选择举报类型</option>
+								<option value="fake">销售假冒商品</option>
+								<option value="cheat">欺骗消费者</option>
+								<option value="quality">商品质量问题</option>
+								<option value="service">商家服务态度差</option>
+								<option value="delay">发货延迟/不发货</option>
+								<option value="other">其他问题</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>举报详情</label>
+							<textarea id="report-detail" rows="5" placeholder="请详细描述您遇到的问题..."></textarea>
+						</div>
+						<button onclick="submitReport()"><i class="fa fa-paper-plane"></i> 提交举报</button>
+					</div>
+
+					<div id="report-success" class="success-message">
+						<i class="fa fa-check-circle"></i>
+						<h3>举报提交成功！</h3>
+						<p>感谢您的反馈，我们会在1-3个工作日内处理并给您回复。</p>
+					</div>
+				</div>
+
+				<div id="seller-section" class="mode-section seller-mode">
+					<h2 class="mode-title"><i class="fa fa-store"></i> 商家服务</h2>
+					<div class="service-grid">
+						<div class="service-card" onclick="openChat('taobao-seller')">
+							<i class="fa fa-headset"></i>
+							<h3>联系淘宝客服</h3>
+							<p>平台官方客服，获取运营支持</p>
+						</div>
+						<div class="service-card" onclick="showCustomerList()">
+							<i class="fa fa-user"></i>
+							<h3>联系顾客</h3>
+							<p>与购买商品的顾客沟通</p>
+						</div>
+					</div>
+
+					<div id="seller-chat-window" class="chat-window">
+						<div class="chat-header">
+							<h4 id="seller-chat-title"><i class="fa fa-headset"></i> 淘宝客服</h4>
+							<button class="close-chat" onclick="closeSellerChat()">&times;</button>
+						</div>
+						<div id="seller-chat-messages" class="chat-messages"></div>
+						<div class="chat-input-area">
+							<input type="text" id="seller-chat-input" class="chat-input" placeholder="请输入您的问题..." onkeypress="handleSellerChatKeypress(event)">
+							<button class="send-btn" onclick="sendSellerMessage()"><i class="fa fa-paper-plane"></i> 发送</button>
+						</div>
+					</div>
+
+					<div id="customer-list" class="seller-list">
+						<button class="back-btn" onclick="hideCustomerList()"><i class="fa fa-arrow-left"></i> 返回</button>
+						<h4><i class="fa fa-user"></i> 选择要联系的顾客</h4>
+						<div id="customer-items"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<div id="login-modal" class="login-modal" style="display:none;">
+		<div class="login-modal-content">
+			<span class="close-btn" onclick="closeLoginModal()">&times;</span>
+			<h2 id="modal-title">登录</h2>
+			<div id="login-form-section" class="form-section active">
+				<input type="text" id="login-username" placeholder="用户名">
+				<input type="password" id="login-password" placeholder="密码">
+				<button onclick="handleLogin()">登 录</button>
+				<p class="switch-link">
+					还没有账号？<a href="javascript:;" onclick="showRegister()">立即注册</a>
+				</p>
+			</div>
+			<div id="register-form-section" class="form-section">
+				<input type="text" id="reg-username" placeholder="用户名">
+				<input type="password" id="reg-password" placeholder="密码">
+				<input type="password" id="reg-confirm" placeholder="确认密码">
+				<button onclick="handleRegister()">注 册</button>
+				<p class="switch-link">
+					已有账号？<a href="javascript:;" onclick="showLogin()">立即登录</a>
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.login-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.5);
+			z-index: 1000;
+		}
+		.login-modal-content {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			width: 400px;
+			background: #fff;
+			border-radius: 8px;
+			padding: 30px;
+		}
+		.login-modal-content h2 {
+			margin: 0 0 20px 0;
+			text-align: center;
+		}
+		.login-modal-content input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			box-sizing: border-box;
+			margin-bottom: 15px;
+		}
+		.login-modal-content button {
+			width: 100%;
+			padding: 12px;
+			background: #f01414;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 16px;
+		}
+		.login-modal-content button:hover {
+			background: #d01010;
+		}
+		.login-modal-content .close-btn {
+			position: absolute;
+			top: 10px;
+			right: 15px;
+			font-size: 24px;
+			color: #999;
+			cursor: pointer;
+		}
+		.login-modal-content .switch-link {
+			text-align: center;
+			margin-top: 15px;
+			color: #999;
+		}
+		.login-modal-content .switch-link a {
+			color: #f01414;
+		}
+		.login-modal .form-section {
+			display: none;
+		}
+		.login-modal .form-section.active {
+			display: block;
+		}
+	</style>
+
+	<script src="js/script.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/js/font-awesome.min.js"></script>
+	<script>
+		let currentMode = 'customer';
+		let currentChatType = '';
+		let currentUser = null;
+		let users = [];
+		let shopProducts = [];
+		let soldItems = [];
+
+		function loadData() {
+			try {
+				users = JSON.parse(localStorage.getItem('users')) || [];
+				currentUser = localStorage.getItem('currentUser');
+				shopProducts = JSON.parse(localStorage.getItem('shopProducts')) || [];
+				soldItems = JSON.parse(localStorage.getItem('soldItems')) || [];
+			} catch (error) {
+				console.error('加载数据失败:', error);
+			}
+		}
+
+		function updateUserUI() {
+			const loginLink = document.getElementById('nav-login');
+			const registerLink = document.getElementById('nav-register');
+
+			if (currentUser) {
+				loginLink.textContent = currentUser;
+				loginLink.onclick = handleLogout;
+				registerLink.textContent = '退出';
+				registerLink.onclick = handleLogout;
+			} else {
+				loginLink.textContent = '亲，请登录';
+				loginLink.onclick = showLoginModal;
+				registerLink.textContent = '免费注册';
+				registerLink.onclick = showLoginModal;
+			}
+		}
+
+		function switchMode(mode) {
+			currentMode = mode;
+			const customerBtn = document.getElementById('customer-mode-btn');
+			const sellerBtn = document.getElementById('seller-mode-btn');
+			const customerSection = document.getElementById('customer-section');
+			const sellerSection = document.getElementById('seller-section');
+
+			if (mode === 'customer') {
+				customerBtn.classList.add('active');
+				sellerBtn.classList.remove('active');
+				customerSection.classList.add('active');
+				sellerSection.classList.remove('active');
+			} else {
+				sellerBtn.classList.add('active');
+				customerBtn.classList.remove('active');
+				sellerSection.classList.add('active');
+				customerSection.classList.remove('active');
+			}
+
+			closeAllPanels();
+		}
+
+		function closeAllPanels() {
+			document.getElementById('customer-chat-window').classList.remove('active');
+			document.getElementById('seller-chat-window').classList.remove('active');
+			document.getElementById('seller-list').classList.remove('active');
+			document.getElementById('customer-list').classList.remove('active');
+			document.getElementById('report-form').classList.remove('active');
+			document.getElementById('report-success').classList.remove('active');
+		}
+
+		function openChat(type) {
+			currentChatType = type;
+			closeAllPanels();
+
+			if (type === 'taobao') {
+				document.getElementById('chat-title').innerHTML = '<i class="fa fa-headset"></i> 淘宝客服';
+				document.getElementById('customer-chat-window').classList.add('active');
+				document.getElementById('chat-messages').innerHTML = '';
+				addWelcomeMessage('chat-messages', '您好！我是淘宝官方客服，请问有什么可以帮您？');
+			} else if (type === 'taobao-seller') {
+				document.getElementById('seller-chat-title').innerHTML = '<i class="fa fa-headset"></i> 淘宝客服';
+				document.getElementById('seller-chat-window').classList.add('active');
+				document.getElementById('seller-chat-messages').innerHTML = '';
+				addWelcomeMessage('seller-chat-messages', '您好！我是淘宝官方客服，请问有什么可以帮您？');
+			} else if (type === 'seller') {
+				document.getElementById('chat-title').innerHTML = '<i class="fa fa-store"></i> 商家客服';
+				document.getElementById('customer-chat-window').classList.add('active');
+				document.getElementById('chat-messages').innerHTML = '';
+				addWelcomeMessage('chat-messages', '您好！我是商家客服，请问有什么可以帮您？');
+			}
+		}
+
+		function addWelcomeMessage(containerId, message) {
+			const container = document.getElementById(containerId);
+			const div = document.createElement('div');
+			div.className = 'chat-message service';
+			div.innerHTML = '<div class="message-content">' + message + '</div>';
+			container.appendChild(div);
+			container.scrollTop = container.scrollHeight;
+		}
+
+		function closeChat() {
+			document.getElementById('customer-chat-window').classList.remove('active');
+		}
+
+		function closeSellerChat() {
+			document.getElementById('seller-chat-window').classList.remove('active');
+		}
+
+		function handleChatKeypress(event) {
+			if (event.key === 'Enter') {
+				sendMessage();
+			}
+		}
+
+		function handleSellerChatKeypress(event) {
+			if (event.key === 'Enter') {
+				sendSellerMessage();
+			}
+		}
+
+		function sendMessage() {
+			const input = document.getElementById('chat-input');
+			const message = input.value.trim();
+
+			if (!message) return;
+
+			addUserMessage('chat-messages', message);
+			input.value = '';
+
+			setTimeout(() => {
+				addServiceMessage('chat-messages', '感谢您的留言，您的问题我们已经收到，客服人员正在处理中，请稍等...');
+			}, 1000);
+		}
+
+		function sendSellerMessage() {
+			const input = document.getElementById('seller-chat-input');
+			const message = input.value.trim();
+
+			if (!message) return;
+
+			addUserMessage('seller-chat-messages', message);
+			input.value = '';
+
+			setTimeout(() => {
+				addServiceMessage('seller-chat-messages', '感谢您的留言，平台客服正在处理中，请稍等...');
+			}, 1000);
+		}
+
+		function addUserMessage(containerId, message) {
+			const container = document.getElementById(containerId);
+			const div = document.createElement('div');
+			div.className = 'chat-message user';
+			div.innerHTML = '<div class="message-content">' + escapeHtml(message) + '</div>';
+			container.appendChild(div);
+			container.scrollTop = container.scrollHeight;
+		}
+
+		function addServiceMessage(containerId, message) {
+			const container = document.getElementById(containerId);
+			const div = document.createElement('div');
+			div.className = 'chat-message service';
+			div.innerHTML = '<div class="message-content">' + message + '</div>';
+			container.appendChild(div);
+			container.scrollTop = container.scrollHeight;
+		}
+
+		function escapeHtml(text) {
+			const div = document.createElement('div');
+			div.textContent = text;
+			return div.innerHTML;
+		}
+
+		function showSellerList() {
+			closeAllPanels();
+			const sellerItems = document.getElementById('seller-items');
+
+			const uniqueSellers = {};
+			shopProducts.forEach(product => {
+				if (product.owner && !uniqueSellers[product.owner]) {
+					uniqueSellers[product.owner] = {
+						name: product.owner,
+						productCount: shopProducts.filter(p => p.owner === product.owner).length
+					};
+				}
+			});
+
+			const sellers = Object.values(uniqueSellers);
+
+			if (sellers.length === 0) {
+				sellerItems.innerHTML = '<div style="text-align:center;padding:40px;color:#999;"><i class="fa fa-info-circle" style="font-size:40px;margin-bottom:10px;"></i><p>暂无商家信息</p></div>';
+			} else {
+				sellerItems.innerHTML = sellers.map(seller => `
+					<div class="seller-item" onclick="selectSeller('${seller.name}')">
+						<img src="https://via.placeholder.com/50x50?text=Shop" alt="${seller.name}">
+						<div class="seller-item-info">
+							<h3 class="seller-item-name">${seller.name}的店铺</h3>
+							<p class="seller-item-status"><i class="fa fa-circle" style="color:#4caf50;font-size:10px;"></i> 在线</p>
+						</div>
+					</div>
+				`).join('');
+			}
+
+			document.getElementById('seller-list').classList.add('active');
+		}
+
+		function hideSellerList() {
+			document.getElementById('seller-list').classList.remove('active');
+		}
+
+		function selectSeller(sellerName) {
+			hideSellerList();
+			openChat('seller');
+			setTimeout(() => {
+				addServiceMessage('chat-messages', '您正在与 "' + sellerName + '" 的客服沟通中，请问有什么问题？');
+			}, 500);
+		}
+
+		function showCustomerList() {
+			closeAllPanels();
+			const customerItems = document.getElementById('customer-items');
+
+			const uniqueCustomers = {};
+			soldItems.forEach(item => {
+				if (item.buyer && !uniqueCustomers[item.buyer]) {
+					uniqueCustomers[item.buyer] = {
+						name: item.buyer,
+						orderCount: soldItems.filter(s => s.buyer === item.buyer).length
+					};
+				}
+			});
+
+			const customers = Object.values(uniqueCustomers);
+
+			if (customers.length === 0) {
+				customerItems.innerHTML = '<div style="text-align:center;padding:40px;color:#999;"><i class="fa fa-info-circle" style="font-size:40px;margin-bottom:10px;"></i><p>暂无顾客信息</p></div>';
+			} else {
+				customerItems.innerHTML = customers.map(customer => `
+					<div class="seller-item" onclick="selectCustomer('${customer.name}')">
+						<img src="https://via.placeholder.com/50x50?text=User" alt="${customer.name}">
+						<div class="seller-item-info">
+							<h3 class="seller-item-name">${customer.name}</h3>
+							<p class="seller-item-status">订单数: ${customer.orderCount}</p>
+						</div>
+					</div>
+				`).join('');
+			}
+
+			document.getElementById('customer-list').classList.add('active');
+		}
+
+		function hideCustomerList() {
+			document.getElementById('customer-list').classList.remove('active');
+		}
+
+		function selectCustomer(customerName) {
+			hideCustomerList();
+			document.getElementById('seller-chat-title').innerHTML = '<i class="fa fa-user"></i> 与 ' + customerName + ' 聊天';
+			document.getElementById('seller-chat-window').classList.add('active');
+			document.getElementById('seller-chat-messages').innerHTML = '';
+			setTimeout(() => {
+				addServiceMessage('seller-chat-messages', '您正在与顾客 "' + customerName + '" 沟通中，请问有什么问题？');
+			}, 500);
+		}
+
+		function showReportForm() {
+			closeAllPanels();
+			document.getElementById('report-form').classList.add('active');
+		}
+
+		function hideReportForm() {
+			document.getElementById('report-form').classList.remove('active');
+		}
+
+		function submitReport() {
+			const shopName = document.getElementById('report-shop-name').value.trim();
+			const reportType = document.getElementById('report-type').value;
+			const reportDetail = document.getElementById('report-detail').value.trim();
+
+			if (!shopName) {
+				alert('请输入商家名称');
+				return;
+			}
+
+			if (!reportType) {
+				alert('请选择举报类型');
+				return;
+			}
+
+			if (!reportDetail) {
+				alert('请输入举报详情');
+				return;
+			}
+
+			let reports = JSON.parse(localStorage.getItem('reports')) || [];
+			reports.push({
+				id: 'RPT' + Date.now().toString().slice(-8),
+				shopName: shopName,
+				type: reportType,
+				detail: reportDetail,
+				time: new Date().toLocaleString('zh-CN'),
+				status: 'pending'
+			});
+			localStorage.setItem('reports', JSON.stringify(reports));
+
+			document.getElementById('report-form').classList.remove('active');
+			document.getElementById('report-success').classList.add('active');
+
+			document.getElementById('report-shop-name').value = '';
+			document.getElementById('report-type').value = '';
+			document.getElementById('report-detail').value = '';
+
+			setTimeout(() => {
+				document.getElementById('report-success').classList.remove('active');
+			}, 5000);
+		}
+
+		function showLoginModal() {
+			document.getElementById('login-modal').style.display = 'block';
+			showLogin();
+		}
+
+		function closeLoginModal() {
+			document.getElementById('login-modal').style.display = 'none';
+		}
+
+		function showLogin() {
+			document.getElementById('modal-title').textContent = '登录';
+			document.getElementById('login-form-section').classList.add('active');
+			document.getElementById('register-form-section').classList.remove('active');
+		}
+
+		function showRegister() {
+			document.getElementById('modal-title').textContent = '注册';
+			document.getElementById('login-form-section').classList.remove('active');
+			document.getElementById('register-form-section').classList.add('active');
+		}
+
+		function handleLogin() {
+			const username = document.getElementById('login-username').value.trim();
+			const password = document.getElementById('login-password').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			const user = users.find(u => u.username === username && u.password === password);
+			if (!user) {
+				alert('用户名或密码错误');
+				return;
+			}
+
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeLoginModal();
+			updateUserUI();
+			alert('欢迎回来，' + username + '！');
+		}
+
+		function handleRegister() {
+			const username = document.getElementById('reg-username').value.trim();
+			const password = document.getElementById('reg-password').value;
+			const confirm = document.getElementById('reg-confirm').value;
+
+			if (!username || !password) {
+				alert('请输入用户名和密码');
+				return;
+			}
+
+			if (password !== confirm) {
+				alert('两次密码输入不一致');
+				return;
+			}
+
+			if (users.some(u => u.username === username)) {
+				alert('用户名已存在');
+				return;
+			}
+
+			users.push({ username, password });
+			localStorage.setItem('users', JSON.stringify(users));
+			currentUser = username;
+			localStorage.setItem('currentUser', currentUser);
+			closeLoginModal();
+			updateUserUI();
+			alert('注册成功，欢迎 ' + username + '！');
+		}
+
+		function handleLogout() {
+			if (confirm('确定要退出登录吗？')) {
+				currentUser = null;
+				localStorage.removeItem('currentUser');
+				updateUserUI();
+				alert('已退出登录');
+			}
+		}
+
+		window.onload = function() {
+			loadData();
+			updateUserUI();
+		};
+	</script>
+</body>
+</html>
