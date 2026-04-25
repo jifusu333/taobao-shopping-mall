@@ -40,7 +40,7 @@
 						<li><a href="mytaobao.html#footprint">我的足迹</a></li>
 					</ul>
 				</li>
-				<li><a href="javascript:;"><i class="car fa fa-shopping-cart"></i>购物车(0)<i class="null"></i></a></li>
+				<li><a href="cart.html"><i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count-header">0</span>)<i class="null"></i></a></li>
 				<li class="show-list">
 					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
 					<ul class="hide-list left">
@@ -3086,6 +3086,46 @@
 		function initIndex() {
 			updateUserUI();
 			updateCartBadge();
+			setTimeout(initFloorItems, 500);
+		}
+
+		function initFloorItems() {
+			if (typeof $ === 'undefined') {
+				document.querySelectorAll('.floor-item').forEach(function(item) {
+					item.style.cursor = 'pointer';
+					item.onclick = function() {
+						const nameEl = this.querySelector('.floor-item-name');
+						const priceEl = this.querySelector('.floor-item-price');
+						const imgEl = this.querySelector('.floor-img');
+						
+						if (nameEl && priceEl) {
+							const name = nameEl.textContent.trim();
+							const priceText = priceEl.textContent.replace('￥', '').replace('¥', '');
+							const price = parseFloat(priceText);
+							const image = imgEl ? imgEl.src : '';
+							
+							addToCart(name, price, image);
+						}
+					};
+				});
+			} else {
+				$(document).ready(function() {
+					$('.floor-item').css('cursor', 'pointer').off('click').on('click', function() {
+						const nameEl = $(this).find('.floor-item-name');
+						const priceEl = $(this).find('.floor-item-price');
+						const imgEl = $(this).find('.floor-img');
+						
+						if (nameEl.length && priceEl.length) {
+							const name = nameEl.text().trim();
+							const priceText = priceEl.text().replace('￥', '').replace('¥', '');
+							const price = parseFloat(priceText);
+							const image = imgEl.length ? imgEl.attr('src') : '';
+							
+							addToCart(name, price, image);
+						}
+					});
+				});
+			}
 		}
 
 		function updateUserUI() {
@@ -3108,7 +3148,7 @@
 		function updateCartBadge() {
 			const cartLink = document.querySelector('.nav-right li:nth-child(2) a');
 			const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-			cartLink.innerHTML = `<i class="car fa fa-shopping-cart"></i>购物车(${cartCount})<i class="null"></i>`;
+			cartLink.innerHTML = `<i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count-header">${cartCount}</span>)<i class="null"></i>`;
 			cartLink.href = 'cart.html';
 		}
 
@@ -3202,7 +3242,27 @@
 			}
 			localStorage.setItem('cart', JSON.stringify(cart));
 			updateCartBadge();
-			alert('商品已添加到购物车！');
+			alert('商品"' + name + '"已添加到购物车！');
+		}
+
+		function initFloorItems() {
+			document.querySelectorAll('.floor-item').forEach(function(item) {
+				item.style.cursor = 'pointer';
+				item.onclick = function() {
+					const nameEl = this.querySelector('.floor-item-name');
+					const priceEl = this.querySelector('.floor-item-price');
+					const imgEl = this.querySelector('.floor-img');
+					
+					if (nameEl && priceEl) {
+						const name = nameEl.textContent.trim();
+						const priceText = priceEl.textContent.replace('￥', '').replace('¥', '');
+						const price = parseFloat(priceText);
+						const image = imgEl ? imgEl.src : '';
+						
+						addToCart(name, price, image);
+					}
+				};
+			});
 		}
 
 		window.onload = initIndex;
