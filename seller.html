@@ -736,23 +736,54 @@
 	<script src="js/script.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/js/font-awesome.min.js"></script>
 	<script>
-		let users = JSON.parse(localStorage.getItem('users')) || [];
-		let currentUser = localStorage.getItem('currentUser');
-		let cart = JSON.parse(localStorage.getItem('cart')) || [];
-		let myShop = JSON.parse(localStorage.getItem('myShop')) || null;
-		let shopProducts = JSON.parse(localStorage.getItem('shopProducts')) || [];
-		let soldItems = JSON.parse(localStorage.getItem('soldItems')) || [];
-		let shopLikes = parseInt(localStorage.getItem('shopLikes')) || 0;
+		// 全局变量
+		let users = [];
+		let currentUser = null;
+		let cart = [];
+		let myShop = null;
+		let shopProducts = [];
+		let soldItems = [];
+		let shopLikes = 0;
 
+		// 初始化函数
 		function initSeller() {
+			// 从本地存储加载数据
+			loadDataFromLocalStorage();
+			// 更新用户界面
 			updateUserUI();
 			updateCartCount();
 			updateShopUI();
+			// 渲染商品列表
 			renderProducts();
 			renderSoldItems();
 			updateStats();
 		}
 
+		// 从本地存储加载数据
+		function loadDataFromLocalStorage() {
+			try {
+				users = JSON.parse(localStorage.getItem('users')) || [];
+				currentUser = localStorage.getItem('currentUser');
+				cart = JSON.parse(localStorage.getItem('cart')) || [];
+				myShop = JSON.parse(localStorage.getItem('myShop')) || null;
+				// 确保 shopProducts 是数组
+				const storedProducts = localStorage.getItem('shopProducts');
+				shopProducts = storedProducts ? JSON.parse(storedProducts) : [];
+				// 确保 soldItems 是数组
+				const storedSoldItems = localStorage.getItem('soldItems');
+				soldItems = storedSoldItems ? JSON.parse(storedSoldItems) : [];
+				shopLikes = parseInt(localStorage.getItem('shopLikes')) || 0;
+			} catch (error) {
+				console.error('加载本地存储数据失败:', error);
+				// 重置数据
+				users = [];
+				cart = [];
+				shopProducts = [];
+				soldItems = [];
+			}
+		}
+
+		// 更新用户界面
 		function updateUserUI() {
 			const loginLink = document.getElementById('nav-login');
 			const registerLink = document.getElementById('nav-register');
@@ -770,11 +801,13 @@
 			}
 		}
 
+		// 更新购物车数量
 		function updateCartCount() {
 			const count = cart.reduce((sum, item) => sum + item.quantity, 0);
 			document.getElementById('cart-count').textContent = count;
 		}
 
+		// 更新店铺UI
 		function updateShopUI() {
 			const menuMyshop = document.getElementById('menu-myshop');
 			const menuProducts = document.getElementById('menu-products');
@@ -798,6 +831,7 @@
 			}
 		}
 
+		// 更新统计数据
 		function updateStats() {
 			const userProducts = shopProducts.filter(p => p.owner === currentUser);
 			const userSold = soldItems.filter(s => s.owner === currentUser);
@@ -814,6 +848,7 @@
 			}
 		}
 
+		// 显示指定部分
 		function showSection(sectionId) {
 			if (!currentUser) {
 				alert('请先登录后再访问卖家中心');
@@ -821,12 +856,15 @@
 				return;
 			}
 
+			// 隐藏所有部分
 			var sections = document.querySelectorAll('.section');
 			for (var i = 0; i < sections.length; i++) {
 				sections[i].classList.remove('active');
 			}
+			// 显示选中部分
 			document.getElementById(sectionId).classList.add('active');
 
+			// 更新菜单状态
 			var menuItems = document.querySelectorAll('.sidebar-menu a');
 			for (var j = 0; j < menuItems.length; j++) {
 				menuItems[j].classList.remove('active');
@@ -836,32 +874,38 @@
 				targetMenu.classList.add('active');
 			}
 
+			// 如果是我的店铺，渲染店铺内容
 			if (sectionId === 'myshop') {
 				renderMyShop();
 			}
 		}
 
+		// 显示登录模态框
 		function showLoginModal() {
 			document.getElementById('login-modal').style.display = 'block';
 			showLogin();
 		}
 
+		// 关闭登录模态框
 		function closeLoginModal() {
 			document.getElementById('login-modal').style.display = 'none';
 		}
 
+		// 显示登录表单
 		function showLogin() {
 			document.getElementById('modal-title').textContent = '登录';
 			document.getElementById('login-form-section').classList.add('active');
 			document.getElementById('register-form-section').classList.remove('active');
 		}
 
+		// 显示注册表单
 		function showRegister() {
 			document.getElementById('modal-title').textContent = '注册';
 			document.getElementById('login-form-section').classList.remove('active');
 			document.getElementById('register-form-section').classList.add('active');
 		}
 
+		// 处理登录
 		function handleLogin() {
 			const username = document.getElementById('login-username').value.trim();
 			const password = document.getElementById('login-password').value;
@@ -886,6 +930,7 @@
 			alert('欢迎回来，' + username + '！');
 		}
 
+		// 处理注册
 		function handleRegister() {
 			const username = document.getElementById('reg-username').value.trim();
 			const password = document.getElementById('reg-password').value;
@@ -916,6 +961,7 @@
 			alert('注册成功，欢迎 ' + username + '！');
 		}
 
+		// 处理退出登录
 		function handleLogout() {
 			if (confirm('确定要退出登录吗？')) {
 				currentUser = null;
@@ -926,6 +972,7 @@
 			}
 		}
 
+		// 处理开店
 		function handleOpenShop() {
 			if (!currentUser) {
 				alert('请先登录后再开店');
@@ -970,6 +1017,7 @@
 			showSection('dashboard');
 		}
 
+		// 处理添加商品
 		function handleAddProduct() {
 			if (!currentUser) {
 				alert('请先登录');
@@ -1029,6 +1077,7 @@
 			alert('商品添加成功！');
 		}
 
+		// 渲染商品列表
 		function renderProducts() {
 			const productList = document.getElementById('product-list');
 			const userProducts = shopProducts.filter(p => p.owner === currentUser);
@@ -1054,6 +1103,7 @@
 			`).join('');
 		}
 
+		// 编辑商品
 		function editProduct(productId) {
 			const product = shopProducts.find(p => p.id === productId);
 			if (!product) return;
@@ -1073,6 +1123,7 @@
 			}
 		}
 
+		// 删除商品
 		function deleteProduct(productId) {
 			if (confirm('确定要删除这个商品吗？')) {
 				shopProducts = shopProducts.filter(p => p.id !== productId);
@@ -1083,6 +1134,7 @@
 			}
 		}
 
+		// 渲染我的店铺
 		function renderMyShop() {
 			const content = document.getElementById('myshop-content');
 
@@ -1128,6 +1180,7 @@
 			`;
 		}
 
+		// 渲染已卖出的商品
 		function renderSoldItems() {
 			const soldList = document.getElementById('sold-list');
 			const userSold = soldItems.filter(s => s.owner === currentUser);
@@ -1149,6 +1202,7 @@
 			`).join('');
 		}
 
+		// 页面加载时初始化
 		window.onload = initSeller;
 	</script>
 </body>
