@@ -229,8 +229,8 @@
 						<h2 class="product-title" id="product-title">商品名称</h2>
 						<p class="product-price" id="product-price">¥0.00</p>
 						<div class="product-actions">
-							<button class="btn btn-primary">加入购物车</button>
-							<button class="btn btn-secondary">立即购买</button>
+							<button class="btn btn-primary" onclick="addToCartFromDetail()">加入购物车</button>
+							<button class="btn btn-secondary" onclick="openCustomerService()">联系客服</button>
 						</div>
 					</div>
 				</div>
@@ -463,9 +463,64 @@
 		window.onload = initProduct;
 	</script>
 	<script>
+		function addToCartFromDetail() {
+			const title = document.getElementById('product-title').textContent;
+			const priceText = document.getElementById('product-price').textContent;
+			const price = parseFloat(priceText.replace('¥', ''));
+			const image = document.querySelector('.product-image').src;
+			addToCart(title, price, image);
+		}
+
+		function openCustomerService() {
+			document.getElementById('customer-service-modal').style.display = 'block';
+			addChatMessage('service', '您好！欢迎咨询，我是客服小美，请问有什么可以帮助您的？');
+		}
+
+		function closeCustomerService() {
+			document.getElementById('customer-service-modal').style.display = 'none';
+		}
+
+		function addChatMessage(type, content) {
+			const chatMessages = document.getElementById('chat-messages');
+			const messageDiv = document.createElement('div');
+			messageDiv.className = 'chat-message ' + type;
+
+			const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+			messageDiv.innerHTML = content + '<div class="time">' + time + '</div>';
+			chatMessages.appendChild(messageDiv);
+			chatMessages.scrollTop = chatMessages.scrollHeight;
+		}
+
+		function sendMessage() {
+			const input = document.getElementById('chat-input');
+			const message = input.value.trim();
+			if (!message) return;
+
+			addChatMessage('customer', message);
+			input.value = '';
+
+			setTimeout(function() {
+				const responses = [
+					'感谢您的咨询，您的问题我们已经收到，这边尽快为您处理！',
+					'您好，请问还有其他问题吗？我这边随时为您服务。',
+					'您的反馈我们已经记录，会尽快为您解决，如有其他问题请随时联系我们。',
+					'谢谢您的留言，我们会在24小时内给您回复，祝您购物愉快！'
+				];
+				const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+				addChatMessage('service', randomResponse);
+			}, 1000);
+		}
+
+		function handleChatKeyPress(event) {
+			if (event.key === 'Enter') {
+				sendMessage();
+			}
+		}
+	</script>
+	<script>
 		const urlParams = new URLSearchParams(window.location.search);
 		const productId = urlParams.get('id');
-		
+
 		const products = {
 			'1': {
 				title: '智能手机 全网通 6GB+128GB',
@@ -522,7 +577,7 @@
 				image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=water%20bottle%20product%20photo&image_size=portrait_4_3'
 			}
 		};
-		
+
 		if (productId && products[productId]) {
 			const product = products[productId];
 			document.getElementById('product-title').textContent = product.title;
@@ -530,11 +585,123 @@
 			document.querySelector('.product-image').src = product.image;
 			document.querySelector('.product-image').alt = product.title;
 			document.title = product.title;
-			
-			document.querySelector('.btn-primary').onclick = function() {
-				addToCart(product.title, product.price, product.image);
-			};
 		}
 	</script>
+
+	<div id="customer-service-modal" class="product-modal" style="display: none;">
+		<div class="customer-service-content">
+			<span class="close-btn" onclick="closeCustomerService()">&times;</span>
+			<h2>联系客服</h2>
+			<div class="customer-service-chat">
+				<div id="chat-messages" class="chat-messages"></div>
+				<div class="chat-input-area">
+					<input type="text" id="chat-input" placeholder="请输入您的问题..." onkeypress="handleChatKeyPress(event)">
+					<button onclick="sendMessage()">发送</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.product-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.6);
+			z-index: 1000;
+		}
+		.customer-service-content {
+			position: relative;
+			width: 500px;
+			height: 500px;
+			margin: 50px auto;
+			background: #fff;
+			border-radius: 8px;
+			padding: 20px;
+			box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+			display: flex;
+			flex-direction: column;
+		}
+		.customer-service-content h2 {
+			margin: 0 0 15px 0;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #e0e0e0;
+			text-align: center;
+		}
+		.customer-service-chat {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+		.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			padding: 10px;
+			margin-bottom: 10px;
+			background: #f8f8f8;
+		}
+		.chat-message {
+			margin-bottom: 10px;
+			padding: 8px 12px;
+			border-radius: 4px;
+			max-width: 80%;
+		}
+		.chat-message.customer {
+			background: #ff4400;
+			color: #fff;
+			margin-left: auto;
+		}
+		.chat-message.service {
+			background: #fff;
+			color: #333;
+			border: 1px solid #e0e0e0;
+		}
+		.chat-message .time {
+			font-size: 10px;
+			opacity: 0.7;
+			margin-top: 4px;
+		}
+		.chat-input-area {
+			display: flex;
+			gap: 10px;
+		}
+		.chat-input-area input {
+			flex: 1;
+			padding: 10px;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			outline: none;
+		}
+		.chat-input-area input:focus {
+			border-color: #f01414;
+		}
+		.chat-input-area button {
+			padding: 10px 20px;
+			background: #f01414;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+		}
+		.chat-input-area button:hover {
+			background: #d01010;
+		}
+		.close-btn {
+			position: absolute;
+			top: 10px;
+			right: 15px;
+			font-size: 24px;
+			color: #999;
+			cursor: pointer;
+		}
+		.close-btn:hover {
+			color: #f01414;
+		}
+	</style>
 </body>
 </html>
