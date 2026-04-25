@@ -42,10 +42,11 @@
 				</li>
 				<li><a href="cart.html"><i class="car fa fa-shopping-cart"></i>购物车(<span id="cart-count-header">0</span>)<i class="null"></i></a></li>
 				<li class="show-list">
-					<a href="javascript:;">收藏夹<i class="icon fa fa-angle-down"></i></a>
+					<a href="favorites.html">收藏夹<i class="icon fa fa-angle-down"></i></a>
 					<ul class="hide-list left">
-						<li><a href="javascript:;">收藏的宝贝</a></li>
-						<li><a href="javascript:;">收藏的店铺</a></li>
+						<li><a href="favorites.html#favorites">收藏的宝贝</a></li>
+						<li><a href="favorites.html#shops">收藏的店铺</a></li>
+						<li><a href="favorites.html#blacklist">黑名单</a></li>
 					</ul>
 				</li>
 				<li><a href="javascript:;"><i class="null"></i>商品分类<i class="null"></i></a></li>
@@ -3373,27 +3374,449 @@
 			alert('商品"' + name + '"已添加到购物车！');
 		}
 
+		let currentModalProduct = null;
+		let currentModalShop = null;
+		let favoriteShops = JSON.parse(localStorage.getItem('favoriteShops')) || [];
+
+		const shopData = {
+			'1F-服装': { name: '潮流服饰旗舰店', desc: '专注时尚穿搭，品质保障', rating: '4.8分' },
+			'1F-男装': { name: '型男生活馆', desc: '男士服装专家', rating: '4.7分' },
+			'1F-女装': { name: '优雅女士专营店', desc: '让每个女孩更美丽', rating: '4.9分' },
+			'2F-个护': { name: '美妆护肤专营', desc: '精选全球好物', rating: '4.8分' },
+			'2F-大牌': { name: '国际美妆商城', desc: '正品保障', rating: '4.9分' },
+			'2F-名品': { name: '精致生活馆', desc: '高端美妆品牌', rating: '4.7分' },
+			'3F-手机': { name: '手机数码专营店', desc: '正品行货 全国联保', rating: '4.8分' },
+			'3F-品质': { name: '优质手机商城', desc: '品质手机 优质服务', rating: '4.7分' },
+			'3F-新机': { name: '新品首发店', desc: '最新最潮手机', rating: '4.9分' },
+			'4F-家电': { name: '智能家电生活馆', desc: '品质家电 智能生活', rating: '4.8分' },
+			'4F-大家电': { name: '大牌电器专营', desc: '正品保证 售后无忧', rating: '4.7分' },
+			'4F-生活': { name: '生活电器超市', desc: '让生活更轻松', rating: '4.6分' },
+			'5F-电脑': { name: '电脑数码专营', desc: '正品行货 全国联保', rating: '4.8分' },
+			'5F-平板': { name: '平板设备商城', desc: '品质保障', rating: '4.7分' },
+			'5F-影音': { name: '影音娱乐专营', desc: '畅享影音生活', rating: '4.9分' }
+		};
+
+		function openProductModal(name, price, image, shopKey) {
+			currentModalProduct = { name, price, image };
+			const shop = shopData[shopKey] || { name: '官方旗舰店', desc: '品质保障', rating: '4.8分' };
+			currentModalShop = shop;
+
+			document.getElementById('modal-product-title').textContent = name;
+			document.getElementById('modal-product-price').textContent = '¥' + price.toFixed(2);
+			document.getElementById('modal-product-image').src = image;
+			document.getElementById('modal-shop-name').textContent = shop.name;
+			document.getElementById('modal-shop-desc').textContent = shop.desc;
+			document.getElementById('modal-shop-rating').textContent = shop.rating;
+
+			const collectBtn = document.getElementById('modal-collect-shop');
+			if (favoriteShops.some(s => s.name === shop.name)) {
+				collectBtn.classList.add('collected');
+				collectBtn.innerHTML = '<i class="fa fa-heart"></i> 已收藏';
+			} else {
+				collectBtn.classList.remove('collected');
+				collectBtn.innerHTML = '<i class="fa fa-heart-o"></i> 收藏店铺';
+			}
+
+			document.getElementById('product-modal').style.display = 'block';
+		}
+
+		function closeProductModal() {
+			document.getElementById('product-modal').style.display = 'none';
+		}
+
+		function addToCartFromModal() {
+			if (currentModalProduct) {
+				addToCart(currentModalProduct.name, currentModalProduct.price, currentModalProduct.image);
+				closeProductModal();
+			}
+		}
+
+		function toggleShopFavorite() {
+			if (!currentUser) {
+				alert('请先登录后再收藏店铺！');
+				showLoginModal();
+				return;
+			}
+			if (!currentModalShop) return;
+
+			const shopIndex = favoriteShops.findIndex(s => s.name === currentModalShop.name);
+			const collectBtn = document.getElementById('modal-collect-shop');
+
+			if (shopIndex === -1) {
+				favoriteShops.push(currentModalShop);
+				collectBtn.classList.add('collected');
+				collectBtn.innerHTML = '<i class="fa fa-heart"></i> 已收藏';
+				alert('已收藏店铺"' + currentModalShop.name + '"！');
+			} else {
+				favoriteShops.splice(shopIndex, 1);
+				collectBtn.classList.remove('collected');
+				collectBtn.innerHTML = '<i class="fa fa-heart-o"></i> 收藏店铺';
+				alert('已取消收藏店铺"' + currentModalShop.name + '"！');
+			}
+			localStorage.setItem('favoriteShops', JSON.stringify(favoriteShops));
+		}
+
+		function openCustomerService() {
+			document.getElementById('customer-service-modal').style.display = 'block';
+			if (currentModalShop) {
+				addChatMessage('service', '您好！欢迎来到' + currentModalShop.name + '，我是客服小美，请问有什么可以帮助您的？');
+			} else {
+				addChatMessage('service', '您好！我是客服小美，请问有什么可以帮助您的？');
+			}
+		}
+
+		function closeCustomerService() {
+			document.getElementById('customer-service-modal').style.display = 'none';
+		}
+
+		function addChatMessage(type, content) {
+			const chatMessages = document.getElementById('chat-messages');
+			const messageDiv = document.createElement('div');
+			messageDiv.className = 'chat-message ' + type;
+
+			const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+			messageDiv.innerHTML = content + '<div class="time">' + time + '</div>';
+			chatMessages.appendChild(messageDiv);
+			chatMessages.scrollTop = chatMessages.scrollHeight;
+		}
+
+		function sendMessage() {
+			const input = document.getElementById('chat-input');
+			const message = input.value.trim();
+			if (!message) return;
+
+			addChatMessage('customer', message);
+			input.value = '';
+
+			setTimeout(function() {
+				const responses = [
+					'感谢您的咨询，您的问题我们已经收到，这边尽快为您处理！',
+					'您好，请问还有其他问题吗？我这边随时为您服务。',
+					'您的反馈我们已经记录，会尽快为您解决，如有其他问题请随时联系我们。',
+					'谢谢您的留言，我们会在24小时内给您回复，祝您购物愉快！'
+				];
+				const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+				addChatMessage('service', randomResponse);
+			}, 1000);
+		}
+
+		function handleChatKeyPress(event) {
+			if (event.key === 'Enter') {
+				sendMessage();
+			}
+		}
+
 		function initFloorItems() {
 			document.querySelectorAll('.floor-item').forEach(function(item) {
 				item.style.cursor = 'pointer';
-				item.onclick = function() {
+				item.onclick = function(e) {
+					if (e.target.tagName === 'A') return;
+
 					const nameEl = this.querySelector('.floor-item-name');
 					const priceEl = this.querySelector('.floor-item-price');
 					const imgEl = this.querySelector('.floor-img');
-					
+					const floorContainer = this.closest('.floor-container');
+					let shopKey = '';
+
+					if (floorContainer) {
+						const floorTitle = floorContainer.querySelector('.floor-title-text');
+						const activeTab = floorContainer.querySelector('.fortab.tab-active');
+						if (floorTitle && activeTab) {
+							const floorName = floorTitle.textContent;
+							const tabName = activeTab.textContent.trim();
+							shopKey = floorName.substring(0, 2) + '-' + tabName.substring(0, 2);
+						}
+					}
+
 					if (nameEl && priceEl) {
 						const name = nameEl.textContent.trim();
 						const priceText = priceEl.textContent.replace('￥', '').replace('¥', '');
 						const price = parseFloat(priceText);
 						const image = imgEl ? imgEl.src : '';
-						
-						addToCart(name, price, image);
+
+						openProductModal(name, price, image, shopKey);
 					}
 				};
 			});
 		}
 
-		window.onload = initIndex;
+		function filterBlacklistedItems() {
+			const blacklist = JSON.parse(localStorage.getItem('blacklist')) || [];
+			document.querySelectorAll('.floor-item').forEach(function(item) {
+				const nameEl = item.querySelector('.floor-item-name');
+				if (nameEl) {
+					const name = nameEl.textContent.trim();
+					if (blacklist.some(b => b.name === name)) {
+						item.style.display = 'none';
+					}
+				}
+			});
+		}
+
+		window.onload = function() {
+			initIndex();
+			filterBlacklistedItems();
+		};
 	</script>
+
+	<div id="product-modal" class="product-modal">
+		<div class="product-modal-content">
+			<span class="close-btn" onclick="closeProductModal()">&times;</span>
+			<div class="product-modal-body">
+				<div class="product-modal-left">
+					<img id="modal-product-image" src="" alt="商品图片" class="modal-product-image">
+				</div>
+				<div class="product-modal-right">
+					<h2 id="modal-product-title" class="modal-product-title"></h2>
+					<p id="modal-product-price" class="modal-product-price"></p>
+					<div class="modal-shop-info">
+						<h3>店铺信息</h3>
+						<p><strong>店铺名称：</strong><span id="modal-shop-name"></span></p>
+						<p><strong>店铺描述：</strong><span id="modal-shop-desc"></span></p>
+						<p><strong>店铺评分：</strong><span id="modal-shop-rating"></span></p>
+						<button id="modal-collect-shop" class="btn-collect-shop" onclick="toggleShopFavorite()">
+							<i class="fa fa-heart-o"></i> 收藏店铺
+						</button>
+					</div>
+					<div class="modal-product-actions">
+						<button class="btn-add-cart" onclick="addToCartFromModal()">
+							<i class="fa fa-shopping-cart"></i> 加入购物车
+						</button>
+						<button class="btn-contact-service" onclick="openCustomerService()">
+							<i class="fa fa-comments"></i> 联系客服
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="customer-service-modal" class="product-modal">
+		<div class="customer-service-content">
+			<span class="close-btn" onclick="closeCustomerService()">&times;</span>
+			<h2>联系客服</h2>
+			<div class="customer-service-chat">
+				<div id="chat-messages" class="chat-messages"></div>
+				<div class="chat-input-area">
+					<input type="text" id="chat-input" placeholder="请输入您的问题..." onkeypress="handleChatKeyPress(event)">
+					<button onclick="sendMessage()">发送</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.product-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.6);
+			z-index: 1000;
+			overflow-y: auto;
+		}
+		.product-modal-content {
+			position: relative;
+			width: 900px;
+			margin: 50px auto;
+			background: #fff;
+			border-radius: 8px;
+			padding: 30px;
+			box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+		}
+		.product-modal-content .close-btn {
+			position: absolute;
+			top: 15px;
+			right: 20px;
+			font-size: 32px;
+			color: #999;
+			cursor: pointer;
+			line-height: 1;
+		}
+		.product-modal-content .close-btn:hover {
+			color: #f01414;
+		}
+		.product-modal-body {
+			display: flex;
+			gap: 30px;
+		}
+		.product-modal-left {
+			flex: 0 0 350px;
+		}
+		.modal-product-image {
+			width: 350px;
+			height: 350px;
+			object-fit: cover;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+		}
+		.product-modal-right {
+			flex: 1;
+		}
+		.modal-product-title {
+			font-size: 22px;
+			color: #333;
+			margin: 0 0 15px 0;
+			line-height: 1.4;
+		}
+		.modal-product-price {
+			font-size: 32px;
+			color: #ff4400;
+			font-weight: bold;
+			margin: 0 0 20px 0;
+		}
+		.modal-shop-info {
+			background: #f8f8f8;
+			padding: 15px;
+			border-radius: 4px;
+			margin-bottom: 20px;
+		}
+		.modal-shop-info h3 {
+			font-size: 16px;
+			color: #333;
+			margin: 0 0 10px 0;
+			padding-bottom: 8px;
+			border-bottom: 1px solid #e0e0e0;
+		}
+		.modal-shop-info p {
+			font-size: 14px;
+			color: #666;
+			margin: 5px 0;
+		}
+		.modal-shop-info .btn-collect-shop {
+			margin-top: 10px;
+			padding: 8px 20px;
+			background: #fff;
+			border: 1px solid #f01414;
+			color: #f01414;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: all 0.3s;
+		}
+		.modal-shop-info .btn-collect-shop:hover {
+			background: #f01414;
+			color: #fff;
+		}
+		.modal-shop-info .btn-collect-shop.collected {
+			background: #f01414;
+			color: #fff;
+		}
+		.modal-shop-info .btn-collect-shop.collected i:before {
+			content: "\f004";
+		}
+		.modal-product-actions {
+			display: flex;
+			gap: 15px;
+		}
+		.btn-add-cart {
+			flex: 1;
+			padding: 15px 30px;
+			background: linear-gradient(to right, #ff7700, #ff5500);
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			font-size: 16px;
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+		.btn-add-cart:hover {
+			background: linear-gradient(to right, #ff5500, #ff3300);
+		}
+		.btn-contact-service {
+			flex: 1;
+			padding: 15px 30px;
+			background: #fff;
+			color: #f01414;
+			border: 2px solid #f01414;
+			border-radius: 4px;
+			font-size: 16px;
+			cursor: pointer;
+			transition: all 0.3s;
+		}
+		.btn-contact-service:hover {
+			background: #fff0f0;
+		}
+		.customer-service-content {
+			position: relative;
+			width: 500px;
+			height: 500px;
+			margin: 50px auto;
+			background: #fff;
+			border-radius: 8px;
+			padding: 20px;
+			box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+			display: flex;
+			flex-direction: column;
+		}
+		.customer-service-content h2 {
+			margin: 0 0 15px 0;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #e0e0e0;
+			text-align: center;
+		}
+		.customer-service-chat {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+		.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			padding: 10px;
+			margin-bottom: 10px;
+			background: #f8f8f8;
+		}
+		.chat-message {
+			margin-bottom: 10px;
+			padding: 8px 12px;
+			border-radius: 4px;
+			max-width: 80%;
+		}
+		.chat-message.customer {
+			background: #ff4400;
+			color: #fff;
+			margin-left: auto;
+		}
+		.chat-message.service {
+			background: #fff;
+			color: #333;
+			border: 1px solid #e0e0e0;
+		}
+		.chat-message .time {
+			font-size: 10px;
+			opacity: 0.7;
+			margin-top: 4px;
+		}
+		.chat-input-area {
+			display: flex;
+			gap: 10px;
+		}
+		.chat-input-area input {
+			flex: 1;
+			padding: 10px;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px;
+			outline: none;
+		}
+		.chat-input-area input:focus {
+			border-color: #f01414;
+		}
+		.chat-input-area button {
+			padding: 10px 20px;
+			background: #f01414;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+		}
+		.chat-input-area button:hover {
+			background: #d01010;
+		}
+	</style>
 </body>
 </html>
